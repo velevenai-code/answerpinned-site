@@ -1,0 +1,61 @@
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable Pages (workflow source) if needed
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST /repos/${{ github.repository }}/pages \
+            -f build_type='workflow' || true
+
+      - name: Assemble publish directory
+        run: |
+          mkdir -p _site
+          for f in *.html robots.txt sitemap.xml CNAME .nojekyll; do
+            if [ -e "$f" ]; then cp -a "$f" _site/; fi
+          done
+          cp -a assets checkout _site/
+          printf 'answerpinned.com\n' > _site/CNAME
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Attach custom domain
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PUT /repos/${{ github.repository }}/pages \
+            -f cname='answerpinned.com' \
+            -F https_enforced=false \
+            -f build_type='workflow' || true
