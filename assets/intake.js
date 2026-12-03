@@ -1,0 +1,338 @@
+/* AnswerPinned intake form. Saves the client record + files to the intake endpoint, then sends the client to Stripe. */
+(function () {
+  "use strict";
+  var CFG = window.AP_INTAKE || {};
+  var VERSION = CFG.agreementVersion || "v1";
+  var AGREE_TEXT = "I agree to the AnswerPinned Client Service Agreement. I authorize AnswerPinned (hello@answerpinned.com) to manage my Google Business Profile as described above, and I understand that I remain the owner and can remove access at any time.";
+  var STRIPE = {
+    fix: { url: "https://buy.stripe.com/fZu8wR0us42HctC7mNfMA00", name: "Google Listing Fix ($260 one time)" },
+    shop: { url: "https://buy.stripe.com/fZu9AV2CAeHl8dm8qRfMA01", name: "Keep Pinned ($99/month)" },
+    growing: { url: "https://buy.stripe.com/9B65kF0usar51OY5eFfMA02", name: "Keep Pinned Plus ($249/month)" }
+  };
+  var WEBSITE = { name: "Website build (price confirmed on intake)" };
+  var PLAN_ALIASES = { fix: "fix", "260": "fix", shop: "shop", small: "shop", "99": "shop", growing: "growing", "249": "growing", website: "website", build: "website" };
+  var BUILD_ALIASES = { starter: "Starter, quoted at $850", standard: "Standard, quoted at $1,650", care: "Site Care, $29/month", unsure: "Not sure yet" };
+  var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  var CATS = [["exterior", "Exterior"], ["interior", "Interior"], ["team", "Team"], ["products", "Products"], ["jobs", "Jobs and projects"]];
+  var MAX_PHOTOS = 20, MIN_SIDE = 720, MAX_EDGE = 2400, MAX_FILE_BYTES = 9 * 1024 * 1024;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("intake");
+  if (!form) return;
+  var openedAt = Date.now();
+  var cities = [];
+  var photos = []; // {cat, name, blob, url, id}
+  var logo = null;
+  var seq = 0;
+
+  /* ---------- plan from URL ---------- */
+  function selectedPlan() {
+    var el = form.querySelector("input[name=plan]:checked");
+    return el ? el.value : "";
+  }
+  function paintPlan() {
+    var website = selectedPlan() === "website";
+    var choice = $("website-choice");
+    if (choice) choice.hidden = !website;
+    if (submit) submit.textContent = website ? "Request a build" : "Continue to secure checkout";
+  }
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var key = PLAN_ALIASES[(params.get("plan") || "").toLowerCase()];
+    if (key) form.querySelector('input[name=plan][value=' + key + ']').checked = true;
+    var build = BUILD_ALIASES[(params.get("build") || "").toLowerCase()];
+    if (build && $("website_build")) $("website_build").value = build;
+  })();
+  form.querySelectorAll("input[name=plan]").forEach(function (radio) { radio.addEventListener("change", paintPlan); });
+
+  /* ---------- hours ---------- */
+  var hoursEl = $("hours");
+  DAYS.forEach(function (d, i) {
+    var row = document.createElement("div");
+    row.className = "hr"; row.dataset.day = d;
+    row.innerHTML = '<span class="day">' + d + '</span>' +
+      '<input type="time" aria-label="' + d + ' opens" data-k="open">' +
+      '<input type="time" aria-label="' + d + ' closes" data-k="close">' +
+      '<label class="closed"><input type="checkbox" data-k="closed"> Closed</label>';
+    hoursEl.appendChild(row);
+  });
+  hoursEl.addEventListener("change", function (e) {
+    var row = e.target.closest(".hr"); if (!row) return;
+    var closed = row.querySelector('[data-k=closed]').checked;
+    row.classList.toggle("is-closed", closed);
+    row.querySelectorAll('input[type=time]').forEach(function (t) { t.disabled = closed; });
+  });
+  $("copy-mon").addEventListener("click", function () {
+    var rows = hoursEl.querySelectorAll(".hr"), m = rows[0];
+    var o = m.querySelector('[data-k=open]').value, c = m.querySelector('[data-k=close]').value, cl = m.querySelector('[data-k=closed]').checked;
+    rows.forEach(function (r, i) {
+      if (!i) return;
+      r.querySelector('[data-k=open]').value = o; r.querySelector('[data-k=close]').value = c;
+      r.querySelector('[data-k=closed]').checked = cl;
+      r.querySelector('[data-k=closed]').dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+  function readHours() {
+    return Array.prototype.map.call(hoursEl.querySelectorAll(".hr"), function (r) {
+      var closed = r.querySelector('[data-k=closed]').checked;
+      return { day: r.dataset.day, closed: closed, open: closed ? "" : r.querySelector('[data-k=open]').value, close: closed ? "" : r.querySelector('[data-k=close]').value };
+    });
+  }
+
+  /* ---------- cities ---------- */
+  function renderCities() {
+    var box = $("city-chips"); box.innerHTML = "";
+    cities.forEach(function (c, i) {
+      var s = document.createElement("span"); s.className = "chip"; s.textContent = c + " ";
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Remove " + c); b.textContent = "×";
+      b.addEventListener("click", function () { cities.splice(i, 1); renderCities(); });
+      s.appendChild(b); box.appendChild(s);
+    });
+  }
+  function addCity() {
+    var inp = $("city-input");
+    inp.value.split(/[,;\n]/).forEach(function (v) {
+      v = v.trim().replace(/\s+/g, " ");
+      if (v && !cities.some(function (c) { return c.toLowerCase() === v.toLowerCase(); }) && cities.length < 60) cities.push(v);
+    });
+    inp.value = ""; renderCities(); $("e-cities").textContent = "";
+  }
+  $("city-add").addEventListener("click", addCity);
+  $("city-input").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addCity(); } });
+  $("city-input").addEventListener("blur", function () { if ($("city-input").value.trim()) addCity(); });
+
+  /* ---------- images ---------- */
+  function loadImage(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () { res({ img: img, url: url }); };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error("unreadable")); };
+      img.src = url;
+    });
+  }
+  function toBlob(canvas, type, q) { return new Promise(function (res) { canvas.toBlob(res, type, q); }); }
+  // Validates type and size, then downsizes very large images so uploads stay fast. Returns {blob, w, h}.
+  async function prepare(file, isLogo) {
+    if (!/^image\/(jpeg|png)$/.test(file.type)) throw new Error("only JPG or PNG");
+    var li = await loadImage(file), img = li.img, w = img.naturalWidth, h = img.naturalHeight;
+    URL.revokeObjectURL(li.url);
+    if (!isLogo && (w < MIN_SIDE || h < MIN_SIDE)) throw new Error("smaller than " + MIN_SIDE + "×" + MIN_SIDE);
+    var scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+    var blob = file;
+    if (scale < 1 || file.size > 3 * 1024 * 1024) {
+      var s = scale < 1 ? scale : Math.min(1, 0.7);
+      var c = document.createElement("canvas"); c.width = Math.round(w * s); c.height = Math.round(h * s);
+      var ctx = c.getContext("2d");
+      if (file.type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      var out = await toBlob(c, file.type === "image/png" && isLogo ? "image/png" : "image/jpeg", 0.88);
+      if (out && out.size < file.size) { blob = out; }
+    }
+    if (blob.size > MAX_FILE_BYTES) throw new Error("file is too large");
+    return { blob: blob, w: w, h: h };
+  }
+  function extFor(blob) { return blob.type === "image/png" ? "png" : "jpg"; }
+
+  function renderPhotos() {
+    var box = $("photo-thumbs"); box.innerHTML = "";
+    photos.forEach(function (p) {
+      var d = document.createElement("div"); d.className = "thumb";
+      var im = document.createElement("img"); im.src = p.url; im.alt = p.cat + " photo";
+      var b = document.createElement("button"); b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", "Remove photo");
+      b.addEventListener("click", function () { URL.revokeObjectURL(p.url); photos = photos.filter(function (x) { return x !== p; }); renderPhotos(); });
+      var e = document.createElement("em"); e.textContent = p.cat;
+      d.appendChild(im); d.appendChild(b); d.appendChild(e); box.appendChild(d);
+    });
+    var n = photos.length, c = $("photo-count");
+    c.textContent = n + " of " + MAX_PHOTOS + " photos"; c.classList.toggle("ok", n >= 10);
+  }
+  var dropsEl = $("photo-drops");
+  CATS.forEach(function (c) {
+    var d = document.createElement("div"); d.className = "drop";
+    d.innerHTML = '<div class="t">' + c[1] + ' <small>Add one or more</small></div><label class="btn line small" style="margin:0" for="ph-' + c[0] + '">Add ' + c[1].toLowerCase() + ' photos</label><input type="file" id="ph-' + c[0] + '" accept="image/jpeg,image/png" multiple>';
+    dropsEl.appendChild(d);
+    d.querySelector("input").addEventListener("change", async function (e) {
+      var files = Array.prototype.slice.call(e.target.files); e.target.value = "";
+      var errs = [];
+      for (var i = 0; i < files.length; i++) {
+        if (photos.length >= MAX_PHOTOS) { errs.push("Only " + MAX_PHOTOS + " photos fit, so the rest were skipped."); break; }
+        try {
+          var r = await prepare(files[i], false);
+          photos.push({ cat: c[0], name: files[i].name, blob: r.blob, url: URL.createObjectURL(r.blob), id: ++seq });
+        } catch (err) { errs.push(files[i].name + ": " + err.message); }
+      }
+      $("e-photos").textContent = errs.join(" "); renderPhotos();
+    });
+  });
+  $("logo-file").addEventListener("change", async function (e) {
+    var f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try {
+      var r = await prepare(f, true);
+      if (logo) URL.revokeObjectURL(logo.url);
+      logo = { name: f.name, blob: r.blob, url: URL.createObjectURL(r.blob) };
+      var box = $("logo-thumb"); box.innerHTML = "";
+      var d = document.createElement("div"); d.className = "thumb";
+      d.innerHTML = '<img alt="Logo preview"><em>logo</em>'; d.querySelector("img").src = logo.url;
+      var b = document.createElement("button"); b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", "Remove logo");
+      b.addEventListener("click", function () { URL.revokeObjectURL(logo.url); logo = null; box.innerHTML = ""; });
+      d.appendChild(b); box.appendChild(d);
+    } catch (err) { $("logo-thumb").innerHTML = '<div class="errs">' + f.name + ": " + err.message + "</div>"; }
+  });
+
+  /* ---------- agreement gate ---------- */
+  var agree = $("agree"), submit = $("submit");
+  function gate() { submit.disabled = !agree.checked; $("submit-hint").style.display = agree.checked ? "none" : ""; }
+  agree.addEventListener("change", gate); gate(); paintPlan();
+
+  /* ---------- validation ---------- */
+  function validate() {
+    var bad = null, msgs = [];
+    ["e-plan", "e-cities", "e-hours", "e-photos"].forEach(function (id) { $(id).textContent = ""; });
+    if (!form.querySelector("input[name=plan]:checked")) { $("e-plan").textContent = "Please choose a plan."; bad = bad || $("s-plan"); }
+    var req = form.querySelectorAll("input[required], textarea[required]");
+    for (var i = 0; i < req.length; i++) { if (!req[i].checkValidity() || !req[i].value.trim()) { bad = bad || req[i]; break; } }
+    var web = $("website"); if (web.value && !web.checkValidity()) bad = bad || web;
+    if ($("city-input").value.trim()) addCity();
+    if (!cities.length) { $("e-cities").textContent = "Add at least one city you serve."; bad = bad || $("e-cities"); }
+    var hrs = readHours();
+    var incomplete = hrs.filter(function (h) { return !h.closed && (!h.open || !h.close); });
+    if (incomplete.length) { $("e-hours").textContent = "Set open and close times for " + incomplete.map(function (h) { return h.day; }).join(", ") + ", or tick Closed."; bad = bad || $("e-hours"); }
+    if (hrs.every(function (h) { return h.closed; })) { $("e-hours").textContent = "Every day is marked Closed. Please set at least one open day."; bad = bad || $("e-hours"); }
+    return bad;
+  }
+
+  /* ---------- transport ---------- */
+  function post(payload) {
+    return fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" })
+      .then(function (r) { return r.json(); });
+  }
+  async function postRetry(payload, tries) {
+    var last;
+    for (var i = 0; i < tries; i++) {
+      try { var r = await post(payload); if (r && r.ok) return r; last = new Error((r && r.error) || "server error"); if (r && r.fatal) break; }
+      catch (e) { last = e; }
+      await new Promise(function (res) { setTimeout(res, 800 * (i + 1)); });
+    }
+    throw last;
+  }
+  function blobToB64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result).split(",")[1]); };
+      fr.onerror = rej; fr.readAsDataURL(blob);
+    });
+  }
+  function setProgress(p) { var bar = $("progress"); bar.hidden = false; bar.firstElementChild.style.width = Math.round(p * 100) + "%"; }
+  function say(t, bad) { var m = $("form-msg"); m.textContent = t; m.style.color = bad ? "#c0392b" : ""; }
+
+  function checkoutUrl(plan, email, ref) {
+    var q = new URLSearchParams(); q.set("prefilled_email", email); q.set("client_reference_id", ref);
+    return STRIPE[plan].url + "?" + q.toString();
+  }
+  function collect() {
+    var v = function (n) { return form.elements[n].value.trim(); };
+    var plan = selectedPlan();
+    var record = {
+      plan: plan, plan_name: plan === "website" ? WEBSITE.name : STRIPE[plan].name,
+      contact_name: v("contact_name"), email: v("email"), contact_phone: v("contact_phone"),
+      business_name: v("business_name"), category: v("category"), business_phone: v("business_phone"),
+      website: v("website"),
+      address: { street: v("street"), city: v("city"), state: v("state"), zip: v("zip"), hidden_from_customers: true },
+      service_area_cities: cities.slice(), hours: readHours(), services: v("services"),
+      logo_expected: logo ? 1 : 0, photos_expected: photos.length
+    };
+    if (plan === "website" && $("website_build")) record.website_build = $("website_build").value;
+    return record;
+  }
+  function acceptance() {
+    return { accepted: true, version: VERSION, accepted_at: new Date().toISOString(), agreement_url: location.origin + "/agreement.html", text: AGREE_TEXT, page: location.href.split("?")[0] };
+  }
+  function newRef() { return "AP-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+
+  /* ---------- submit ---------- */
+  var busy = false;
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (busy) return;
+    if (!agree.checked) { say("Please tick the agreement box to continue.", true); return; }
+    var bad = validate();
+    if (bad) {
+      say("Please finish the highlighted fields.", true);
+      bad.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (bad.focus && bad.tagName) { try { bad.focus({ preventScroll: true }); } catch (x) {} }
+      if (bad.reportValidity) bad.reportValidity();
+      return;
+    }
+    if (form.elements.company_website.value) return; // honeypot
+    var data = collect(), acc = acceptance();
+    if (photos.length < 10 && !confirm("You've added " + photos.length + " photo" + (photos.length === 1 ? "" : "s") + ". We ask for 10 to 20 real photos so your profile looks great. Continue anyway? (You can email more later.)")) return;
+
+    busy = true; submit.disabled = true; $("after").innerHTML = "";
+
+    // Fallback until the intake endpoint is configured: pre-filled email (text only), then checkout for paid plans.
+    if (!CFG.endpoint) {
+      var ref = newRef();
+      var lines = ["AnswerPinned signup " + ref, "Plan: " + data.plan_name, "Name: " + data.contact_name, "Email: " + data.email, "Mobile: " + data.contact_phone,
+        "Business: " + data.business_name, "Category: " + data.category, "Business phone: " + data.business_phone, "Website: " + (data.website || "(none)"),
+        "Address (private, hidden from customers): " + [data.address.street, data.address.city, data.address.state, data.address.zip].join(", "),
+        "Service area: " + data.service_area_cities.join(", "),
+        "Hours: " + data.hours.map(function (h) { return h.day.slice(0, 3) + " " + (h.closed ? "closed" : h.open + "-" + h.close); }).join("; "),
+        "Services: " + data.services.replace(/\n+/g, "; "),
+        "Agreement " + acc.version + " accepted at " + acc.accepted_at + ": " + AGREE_TEXT,
+        "", "(Please attach your logo and 10 to 20 real photos: exterior, interior, team, products, jobs.)"];
+      if (data.plan === "website") lines.splice(2, 0, "Website option: " + (data.website_build || "(not chosen)"), "Pricing: confirmed on intake. No card payment on this form.");
+      var href = "mailto:hello@answerpinned.com?subject=" + encodeURIComponent("AnswerPinned signup " + ref + " - " + data.business_name) + "&body=" + encodeURIComponent(lines.join("\n"));
+      if (data.plan === "website") {
+        say("Request ready. We confirm the website price on intake before any deposit. This form does not take payment.");
+        $("after").innerHTML = '<div class="notice">Our online file upload is being switched on. For now, email your details and photos. We confirm the price before any deposit.</div>' +
+          '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">Email this website request</a></p>';
+      } else {
+        say("Step 1: send the email below so we have your details. Step 2: continue to secure checkout.");
+        $("after").innerHTML = '<div class="notice">Our online file upload is being switched on. For now, send your details and photos by email, then pay.</div>' +
+          '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">1. Open the email with my details</a></p>' +
+          '<p><a class="btn line" id="pay-btn" href="' + checkoutUrl(data.plan, data.email, ref).replace(/&/g, "&amp;") + '" rel="noopener">2. Continue to secure checkout</a></p>';
+      }
+      window.location.href = href;
+      busy = false; submit.disabled = false; return;
+    }
+
+    try {
+      say("Saving your details…"); setProgress(0.05);
+      var created = await postRetry({ action: "create", record: data, agreement: acc, client_ts: openedAt, fill_ms: Date.now() - openedAt, hp: form.elements.company_website.value, ua: navigator.userAgent }, 3);
+      var id = created.id, token = created.token;
+      var queue = [];
+      if (logo) queue.push({ cat: "logo", name: logo.name, blob: logo.blob });
+      photos.forEach(function (p) { queue.push({ cat: p.cat, name: p.name, blob: p.blob }); });
+      var failed = [], pn = 0;
+      for (var i = 0; i < queue.length; i++) {
+        var it = queue[i];
+        if (it.cat !== "logo") pn++;
+        say("Uploading " + (it.cat === "logo" ? "your logo" : "photo " + pn + " of " + photos.length) + "…");
+        try {
+          var b64 = await blobToB64(it.blob);
+          await postRetry({ action: "file", id: id, token: token, category: it.cat, filename: it.name.replace(/\.[^.]+$/, "") + "." + extFor(it.blob), mime: it.blob.type, data: b64 }, 3);
+        } catch (err) { failed.push(it.name); }
+        setProgress(0.1 + 0.85 * ((i + 1) / queue.length));
+      }
+      try { await postRetry({ action: "finish", id: id, token: token, files_attempted: queue.length, files_failed: failed }, 2); } catch (x) {}
+      setProgress(1);
+      if (data.plan === "website") {
+        say("Request saved (reference " + id + "). We confirm the website price on intake. There is no online payment for websites yet.");
+        $("after").innerHTML = '<div class="notice">Reference <strong>' + id + '</strong>. We will email you to confirm the price before any deposit.</div>';
+        busy = false; submit.disabled = !agree.checked; return;
+      }
+      var go = checkoutUrl(data.plan, data.email, id);
+      try { sessionStorage.setItem("ap_client_ref", id); } catch (x) {}
+      if (failed.length) {
+        say("Your details are saved (reference " + id + "), but " + failed.length + " file" + (failed.length === 1 ? "" : "s") + " didn't upload.", true);
+        $("after").innerHTML = '<div class="notice">Please email these to <a href="mailto:hello@answerpinned.com?subject=' + encodeURIComponent("Photos for " + id) + '">hello@answerpinned.com</a> with reference <strong>' + id + '</strong>: ' + failed.map(function (n) { return n.replace(/[<>&]/g, ""); }).join(", ") + '.</div><p><a class="btn solid" href="' + go.replace(/&/g, "&amp;") + '">Continue to secure checkout</a></p>';
+        busy = false; return;
+      }
+      say("All saved. Taking you to secure checkout…");
+      window.location.href = go;
+    } catch (err) {
+      say("We couldn't save your details just now, so we haven't sent you to checkout. Please try again, or email hello@answerpinned.com.", true);
+      busy = false; submit.disabled = !agree.checked;
+    }
+  });
+})();
