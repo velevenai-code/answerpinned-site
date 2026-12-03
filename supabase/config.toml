@@ -1,0 +1,15 @@
+# Local template. `supabase link` attaches this folder to the owner's project.
+# verify_jwt is false at the gateway: the webhook has no Supabase JWT, and the
+# other functions check the user JWT themselves so browser preflight succeeds.
+# Deploy those two with --no-verify-jwt as well.
+
+project_id = "answerpinned"
+
+[functions.create-checkout-session]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.assistant]
+verify_jwt = false

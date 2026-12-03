@@ -1,0 +1,72 @@
+/* AnswerPinned brand tokens.
+   The portal uses these now. Marketing pages can link this file later.
+   Linking it does nothing by itself: existing pages keep their own CSS. */
+
+:root {
+  --ap-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ap-navy: #142b4c;
+  --ap-teal: #0e8c7f;
+  --ap-teal-strong: #0a6f65;
+  --ap-teal-bright: #149688;
+  --ap-ink: #172033;
+  --ap-muted: #5c6b7c;
+  --ap-bg: #f3f5f7;
+  --ap-surface: #ffffff;
+  --ap-surface-2: #f7f9fa;
+  --ap-line: #e3e8ee;
+  --ap-accent-soft: #e7f5f2;
+  --ap-warn: #8a5a00;
+  --ap-warn-bg: #fff6e6;
+  --ap-danger: #8d2f2f;
+  --ap-danger-bg: #fdecec;
+  --ap-ok: #0a6f65;
+  --ap-shadow: 0 1px 2px rgba(20, 32, 51, 0.04), 0 10px 28px rgba(20, 32, 51, 0.05);
+  --ap-radius: 18px;
+  --ap-radius-sm: 12px;
+  --ap-space: 20px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --ap-navy: #d5e4f6;
+  --ap-teal: #3dcebf;
+  --ap-teal-strong: #9cf0e4;
+  --ap-teal-bright: #3dcebf;
+  --ap-ink: #e7eef6;
+  --ap-muted: #a8b6c7;
+  --ap-bg: #10161d;
+  --ap-surface: #18212b;
+  --ap-surface-2: #1e2833;
+  --ap-line: #2c3948;
+  --ap-accent-soft: #14332e;
+  --ap-warn: #f0c27a;
+  --ap-warn-bg: #2c2416;
+  --ap-danger: #ffb4b0;
+  --ap-danger-bg: #3a2222;
+  --ap-ok: #9cf0e4;
+  --ap-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.28);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ap-navy: #d5e4f6;
+    --ap-teal: #3dcebf;
+    --ap-teal-strong: #9cf0e4;
+    --ap-teal-bright: #3dcebf;
+    --ap-ink: #e7eef6;
+    --ap-muted: #a8b6c7;
+    --ap-bg: #10161d;
+    --ap-surface: #18212b;
+    --ap-surface-2: #1e2833;
+    --ap-line: #2c3948;
+    --ap-accent-soft: #14332e;
+    --ap-warn: #f0c27a;
+    --ap-warn-bg: #2c2416;
+    --ap-danger: #ffb4b0;
+    --ap-danger-bg: #3a2222;
+    --ap-ok: #9cf0e4;
+    --ap-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.28);
+    color-scheme: dark;
+  }
+}
