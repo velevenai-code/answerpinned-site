@@ -7,7 +7,7 @@ const BOOKING_URL = "https://cal.com/REPLACE_WITH_USERNAME/10min";
 
 document.addEventListener("DOMContentLoaded", () => {
   const btn = document.querySelector(".menu-btn"), nav = document.querySelector("nav");
-  if (btn) btn.addEventListener("click", () => nav.classList.toggle("open"));
+  if (btn) { btn.setAttribute("aria-expanded", "false"); btn.addEventListener("click", () => btn.setAttribute("aria-expanded", nav.classList.toggle("open") ? "true" : "false")); }
   // Until a booking link is set, "Book a call" buttons open an email to hello@answerpinned.com instead.
   const booking = BOOKING_URL.includes("REPLACE") ? "mailto:hello@answerpinned.com?subject=Free%2010-minute%20call" : BOOKING_URL;
   document.querySelectorAll("[data-booking]").forEach(a => a.href = booking);
