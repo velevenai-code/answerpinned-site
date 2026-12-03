@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign up | AnswerPinned</title><meta name="description" content="Tell AnswerPinned which plan you want. Paid plans continue to Stripe after you agree. Website builds are confirmed on intake.">
+<link rel="stylesheet" href="assets/style.css"><link rel="icon" href="assets/favicon.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AnswerPinned","url":"https://answerpinned.com","parentOrganization":{"@type":"Organization","name":"Veleven Tech LLC"},"email":"hello@answerpinned.com"}</script>
+</head><body><header class="site"><div class="wrap">
+<a class="logo" href="index.html"><span class="pin"></span><span>AnswerPinned<small>a Veleven Tech company</small></span></a>
+<button class="menu-btn" aria-label="Menu">☰</button>
+<nav><a href="estimator.html">Visibility check</a><a href="services.html">What we manage</a><a href="how-it-works.html">How it works</a><a href="websites.html">Websites</a><a href="pricing.html">Pricing</a><a href="pricing.html#hardship">Hardship</a><a href="faq.html">FAQ</a><a href="getting-started.html">Get started</a><a class="cta" href="scan.html">Free scan</a></nav>
+</div></header>
+<div class="page-head"><div class="wrap"><p class="tagline">AnswerPinned, a Veleven Tech company</p><h1>Sign up</h1><p class="sub" style="margin:0">Tell us the business and the plan. Paid plans open Stripe after you agree. A website build stays here so we can confirm the price. We don't guarantee rankings.</p></div></div>
+<section class="co"><div class="wrap co-grid"><div class="co-main"><div class="card">
+<form id="signup-form" novalidate>
+<label for="plan">Plan *</label>
+<select id="plan" name="plan" required><option value="">Choose a plan</option></select>
+<div id="build-wrap" hidden>
+<label for="build">Website option *</label>
+<select id="build" name="website_build">
+<option value="starter">Starter, quoted at $850</option>
+<option value="standard">Standard, quoted at $1,650</option>
+<option value="care">Site Care, $29/month</option>
+<option value="unsure">Not sure yet. Confirm on intake</option>
+</select>
+<p class="note">The price on the websites page is the quote. We confirm it with you before any deposit. There is no card checkout for websites yet.</p>
+</div>
+<div class="row"><div><label for="business">Business name *</label><input id="business" name="business_name" type="text" required autocomplete="organization"></div>
+<div><label for="contact">Your name *</label><input id="contact" name="contact_name" type="text" required autocomplete="name"></div></div>
+<div class="row"><div><label for="email">Email *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+<div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div></div>
+<div class="row"><div><label for="city">City &amp; state *</label><input id="city" name="city" type="text" required placeholder="Sacramento, CA"></div>
+<div><label for="site">Website, if you have one</label><input id="site" name="website" type="url" placeholder="https://"></div></div>
+<label for="services">Services and categories</label><textarea id="services" name="services" rows="3" placeholder="What you want customers to see, such as AC repair, water heaters"></textarea>
+<label for="hours">Hours, if you want them on the listing or site</label><textarea id="hours" name="hours" rows="2" placeholder="Mon–Fri 8–5, Sat 8–12"></textarea>
+<label for="photos">Photos</label><textarea id="photos" name="photo_notes" rows="2" placeholder="Describe photos you will email, or say you will send them later"></textarea>
+<p class="note">Don't attach photo files on this page. After we reply, email them to hello@answerpinned.com. We use them only for the work you approve.</p>
+<label class="check" style="font-weight:500"><input type="checkbox" name="hardship_request" value="yes"> I'd like Hardship pricing (no proof needed)</label>
+<div class="consent"><input type="checkbox" id="agree" name="agreement" value="yes" required>
+<label for="agree" id="agreement-text" style="margin:0;font-weight:400">I have read and agree to the <a href="agreement.html">AnswerPinned service agreement</a>. I understand AnswerPinned does not guarantee rankings or that an AI assistant will recommend my business.</label></div>
+<input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+<p style="margin-top:22px"><button class="btn solid" id="signup-submit" type="submit">Continue</button></p>
+<p class="note">Paid plans finish on Stripe. We never see your full card number. See the <a href="privacy.html">privacy policy</a> for what this form collects.</p>
+<div id="form-msg" class="form-msg" role="status"></div>
+</form>
+<noscript><p>Email <a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a> with your plan. We send the payment link after you agree. Website prices are confirmed by email.</p></noscript>
+</div></div>
+<aside class="co-side"><div class="card feature paybox" id="plan-summary"><div class="step">YOUR PLAN</div><h3>Choose a plan</h3><p>The summary updates when you pick a plan. Website requests are not sent to Stripe.</p></div></aside>
+</div></section>
+<footer><div class="wrap">
+<p><strong style="color:#fff">AnswerPinned</strong>, a Veleven Tech company · Google &amp; local visibility for small businesses. We find what's wrong, fix your Google identity, and keep it up.</p>
+<p><a href="getting-started.html">Get started</a><a href="services.html">What we manage</a><a href="how-it-works.html">How it works</a><a href="websites.html">Websites</a><a href="pricing.html">Pricing</a><a href="agreement.html">Agreement</a><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></p>
+<p class="note" style="color:#9fb3cc">© <span id="year"></span> Veleven Tech LLC · 8080 Harborview Rd., Birch Bay, WA 98230 · hello@answerpinned.com<br>We never guarantee rankings and we never post fake reviews.</p>
+</div></footer>
+<script src="assets/site.js"></script>
+<script src="assets/intake-config.js"></script>
+<script src="assets/signup.js"></script>
+</body></html>
