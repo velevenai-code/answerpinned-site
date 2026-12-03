@@ -29,7 +29,7 @@ jobs:
           for f in *.html robots.txt sitemap.xml CNAME .nojekyll; do
             if [ -e "$f" ]; then cp -a "$f" _site/; fi
           done
-          cp -a assets checkout _site/
+          cp -a assets checkout portal _site/
           printf 'answerpinned.com\n' > _site/CNAME
           touch _site/.nojekyll
 

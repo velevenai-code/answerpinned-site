@@ -92,7 +92,7 @@ function create_(b) {
   if (a.accepted !== true || a.version !== AGREEMENT_VERSION) return { ok: false, fatal: true, error: 'Agreement not accepted.' };
   if (!str_(r.email) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(str_(r.email))) return { ok: false, fatal: true, error: 'A valid email is required.' };
   if (!str_(r.business_name)) return { ok: false, fatal: true, error: 'Business name is required.' };
-  if (['fix', 'shop', 'growing'].indexOf(r.plan) < 0) return { ok: false, fatal: true, error: 'Unknown plan.' };
+  if (['fix', 'shop', 'growing', 'website'].indexOf(r.plan) < 0) return { ok: false, fatal: true, error: 'Unknown plan.' };
   brake_();
 
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -102,8 +102,11 @@ function create_(b) {
     var now = new Date();
     var folder = rootFolder_().createFolder(id + ' - ' + clean_(r.business_name));
     folder.createFolder('files');
+    var planName = str_(r.plan_name, 120);
+    if (r.plan === 'website' && str_(r.website_build, 80)) planName = (planName + ' — ' + str_(r.website_build, 80)).slice(0, 160);
     var record = {
-      client_id: id, created_at: now.toISOString(), plan: r.plan, plan_name: str_(r.plan_name, 80),
+      client_id: id, created_at: now.toISOString(), plan: r.plan, plan_name: planName,
+      website_build: r.plan === 'website' ? str_(r.website_build, 80) : '',
       contact: { name: str_(r.contact_name, 120), email: str_(r.email, 200), phone: str_(r.contact_phone, 40) },
       business: {
         name: str_(r.business_name, 200), category: str_(r.category, 120), phone: str_(r.business_phone, 40), website: str_(r.website, 300),
@@ -115,7 +118,7 @@ function create_(b) {
       files_expected: { logo: Number(r.logo_expected) ? 1 : 0, photos: Math.min(Number(r.photos_expected) || 0, 20) },
       agreement: { accepted: true, version: str_(a.version, 10), accepted_at_client: str_(a.accepted_at, 40), accepted_at_server: now.toISOString(),
         url: str_(a.agreement_url, 200), text: str_(a.text, 1000), page: str_(a.page, 200), user_agent: str_(b.ua, 300) },
-      stripe: { client_reference_id: id, note: 'Match the Stripe payment by client_reference_id = client_id.' }
+      stripe: { client_reference_id: id, note: r.plan === 'website' ? 'No Stripe payment. The website price is confirmed on intake.' : 'Match the Stripe payment by client_reference_id = client_id.' }
     };
     folder.createFile('record.json', JSON.stringify(record, null, 2), 'application/json');
     folder.createFile('agreement-acceptance.txt', 'Client ' + id + ' (' + record.contact.email + ') accepted the AnswerPinned Client Service Agreement ' + record.agreement.version +
@@ -134,7 +137,9 @@ function create_(b) {
       MailApp.sendEmail({
         to: Session.getEffectiveUser().getEmail(),
         subject: 'New AnswerPinned signup ' + id + ': ' + record.business.name + ' (' + record.plan_name + ')',
-        body: 'New client signup (not yet confirmed paid; match Stripe by client_reference_id ' + id + ').\n\n' +
+        body: (r.plan === 'website'
+          ? 'New website request. No Stripe payment; confirm the price on intake. Reference ' + id + '.\n\n'
+          : 'New client signup (not yet confirmed paid; match Stripe by client_reference_id ' + id + ').\n\n') +
           'Business: ' + record.business.name + ' (' + record.business.category + ')\nContact: ' + record.contact.name + ', ' + record.contact.email + ', ' + record.contact.phone +
           '\nPlan: ' + record.plan_name + '\nService area: ' + record.business.service_area_cities.join(', ') +
           '\nAgreement ' + record.agreement.version + ' accepted at ' + record.agreement.accepted_at_server +

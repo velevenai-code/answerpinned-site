@@ -8,7 +8,7 @@
 <button class="menu-btn" aria-label="Menu">☰</button>
 <nav><a href="estimator.html">Visibility check</a><a href="services.html">What we manage</a><a href="how-it-works.html">How it works</a><a href="websites.html">Websites</a><a href="pricing.html">Pricing</a><a href="pricing.html#hardship">Hardship</a><a href="faq.html">FAQ</a><a href="getting-started.html">Get started</a><a class="cta" href="scan.html">Free scan</a></nav>
 </div></header>
-<div class="page-head"><div class="wrap"><p class="tagline">AnswerPinned, a Veleven Tech company</p><h1>Tell us about your business</h1><p class="sub" style="margin:0">Takes about 5 minutes. We use this to pre-build your Google Business Profile, so work starts the moment you pay. You'll finish on Stripe's secure checkout.</p></div></div>
+<div class="page-head"><div class="wrap"><p class="tagline">AnswerPinned, a Veleven Tech company</p><h1>Tell us about your business</h1><p class="sub" style="margin:0">Takes about 5 minutes. We use this to pre-build your Google Business Profile, so work starts the moment you pay. Paid plans finish on Stripe's secure checkout after you agree. A website build is confirmed on intake and is not charged on this form.</p></div></div>
 <div class="intake"><div class="intake-wrap">
 <form id="intake" novalidate autocomplete="on">
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
@@ -16,9 +16,21 @@
 <section class="i-card" style="padding:28px" id="s-plan"><div class="step">STEP 1 OF 5</div><h2>Your plan and contact details</h2><p class="i-help">You can change your mind before paying. Prices are final at checkout.</p>
 <div class="plans" role="radiogroup" aria-label="Plan">
 <label class="plan"><input type="radio" name="plan" value="fix"><strong>Google Listing Fix</strong><div class="p">$260<small> one time</small></div><span class="d">We fix your name, phone, address, hours and categories everywhere Google checks.</span></label>
-<label class="plan"><input type="radio" name="plan" value="shop"><strong>Small Shop</strong><div class="p">$99<small>/month</small></div><span class="d">Ongoing upkeep for 1 location with a small crew. No contract.</span></label>
-<label class="plan"><input type="radio" name="plan" value="growing"><strong>Growing Business</strong><div class="p">$249<small>/month</small></div><span class="d">Ongoing upkeep for up to 9 locations, with more posts and checks.</span></label>
-</div><div class="errs" id="e-plan"></div>
+<label class="plan"><input type="radio" name="plan" value="shop"><strong>Keep Pinned</strong><div class="p">$99<small>/month</small></div><span class="d">One location and a small crew. Daily checks, 2 posts a month, and a weekly update plus a monthly report. No contract.</span></label>
+<label class="plan"><input type="radio" name="plan" value="growing"><strong>Keep Pinned Plus</strong><div class="p">$249<small>/month</small></div><span class="d">For bigger businesses: multi-location shops, larger teams, or more services and categories. Up to 9 profiles, more posts and photo updates, and priority turnaround. The $260 fix is separate.</span></label>
+<label class="plan"><input type="radio" name="plan" value="website"><strong>Website build</strong><div class="p">Confirmed<small> on intake</small></div><span class="d">Starter is quoted at $850. Standard is quoted at $1,650. Site Care is $29/month. No card checkout on this form.</span></label>
+</div>
+<div id="website-choice" hidden>
+<label for="website_build">Website option</label>
+<select id="website_build" name="website_build">
+<option value="Starter, quoted at $850">Starter, quoted at $850</option>
+<option value="Standard, quoted at $1,650">Standard, quoted at $1,650</option>
+<option value="Site Care, $29/month">Site Care, $29/month</option>
+<option value="Not sure yet">Not sure yet. Confirm on intake</option>
+</select>
+<p class="i-help">We confirm the price on intake before any deposit. There is no card checkout for websites yet.</p>
+</div>
+<div class="errs" id="e-plan"></div>
 <div class="f-row"><div><label for="contact_name">Your name <span class="req">*</span></label><input type="text" id="contact_name" name="contact_name" autocomplete="name" required></div>
 <div><label for="email">Email <span class="req">*</span></label><input type="email" id="email" name="email" autocomplete="email" required></div></div>
 <div class="f-row"><div><label for="contact_phone">Your mobile phone <span class="req">*</span></label><input type="tel" id="contact_phone" name="contact_phone" autocomplete="tel" required></div><div></div></div>

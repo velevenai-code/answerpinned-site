@@ -26,10 +26,11 @@ const ISSUES = {
 };
 const CAP_LO = 10, CAP_HI = 20;
 // Plans (owner self-selects; we never ask about revenue). Audit is free and the fix is $260 for everyone;
-// monthly upkeep is $99 for small shops, $249 for bigger businesses. 10+ locations get a custom quote.
+// monthly upkeep is $99 for one location, $249 (Keep Pinned Plus) for bigger businesses.
+// 10+ locations get a custom quote. The form's team sizes are 1–5, 6–15, 16–50, and 51+.
 const TIERS = {
-  small:  {name:"Small shop", mon:"Keep Pinned", audit:"Free", fix:"$260 one-time", mo:"$99", hfix:"$65", hmo:"$25"},
-  bigger: {name:"Bigger business", mon:"Keep Pinned Plus", audit:"Free", fix:"$260 one-time", mo:"$249", hfix:"$65", hmo:"$75"}
+  small:  {name:"Keep Pinned", mon:"Keep Pinned", audit:"Free", fix:"$260 one-time", mo:"$99", hfix:"$65", hmo:"$25"},
+  bigger: {name:"Keep Pinned Plus", mon:"Keep Pinned Plus", audit:"Free", fix:"$260 one-time", mo:"$249", hfix:"$65", hmo:"$75"}
 };
 function suggestTier(loc, staff){
   if (["2-3","4-9","10+"].includes(loc) || staff === "16-50" || staff === "51+") return "bigger";
@@ -64,7 +65,7 @@ function compute(e){
   const tk = suggestTier(v("locations"), v("staff")), t = TIERS[tk];
   const locTxt = {"1":"1 location","2-3":"2–3 locations","4-9":"4–9 locations","10+":"10+ locations"}[v("locations")] || "your locations";
   $("#t-name").textContent = t.name + " plan";
-  $("#t-why").textContent = `Based on ${locTxt} and a team of ${(v("staff") || "a few").replace("-", "–")} people. ` + (tk === "small" ? "Most single-location businesses fit here." : "More locations or a bigger team means more reviews to answer and more listings to keep right, so this plan includes a dedicated team, weekly checks and a quarterly strategy call.") + (v("locations") === "10+" ? " With 10 or more locations, we'll send you a custom quote in writing first." : "");
+  $("#t-why").textContent = `Based on ${locTxt} and a team of ${(v("staff") || "a few").replace("-", "–")} people. ` + (tk === "small" ? "Most single-location businesses fit Keep Pinned at $99/month: one profile, 2 posts a month, and a weekly update plus a monthly report." : "Keep Pinned Plus is $249/month for bigger businesses: multi-location shops, larger teams, or more services and categories. Beyond the $99 plan it covers up to 9 profiles, more posts and photo updates, and priority turnaround. Both plans include a monthly report. The $260 fix is separate. We don't guarantee rankings.") + (v("locations") === "10+" ? " With 10 or more locations, we'll send you a custom quote in writing first." : "");
   $("#t-audit").textContent = t.audit; $("#t-fix").textContent = t.fix; $("#t-mo").textContent = t.mo; $("#t-mon-name").textContent = t.mon;
   $("#h-fix").textContent = t.hfix; $("#h-reg").textContent = t.fix.split(" ")[0]; $("#h-mo").textContent = t.hmo;
   $("#f-fix").textContent = t.fix.split(" ")[0];

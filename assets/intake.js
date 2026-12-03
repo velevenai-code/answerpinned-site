@@ -6,10 +6,12 @@
   var AGREE_TEXT = "I agree to the AnswerPinned Client Service Agreement. I authorize AnswerPinned (hello@answerpinned.com) to manage my Google Business Profile as described above, and I understand that I remain the owner and can remove access at any time.";
   var STRIPE = {
     fix: { url: "https://buy.stripe.com/fZu8wR0us42HctC7mNfMA00", name: "Google Listing Fix ($260 one time)" },
-    shop: { url: "https://buy.stripe.com/fZu9AV2CAeHl8dm8qRfMA01", name: "Small Shop ($99/month)" },
-    growing: { url: "https://buy.stripe.com/9B65kF0usar51OY5eFfMA02", name: "Growing Business ($249/month)" }
+    shop: { url: "https://buy.stripe.com/fZu9AV2CAeHl8dm8qRfMA01", name: "Keep Pinned ($99/month)" },
+    growing: { url: "https://buy.stripe.com/9B65kF0usar51OY5eFfMA02", name: "Keep Pinned Plus ($249/month)" }
   };
-  var PLAN_ALIASES = { fix: "fix", "260": "fix", shop: "shop", small: "shop", "99": "shop", growing: "growing", "249": "growing" };
+  var WEBSITE = { name: "Website build (price confirmed on intake)" };
+  var PLAN_ALIASES = { fix: "fix", "260": "fix", shop: "shop", small: "shop", "99": "shop", growing: "growing", "249": "growing", website: "website", build: "website" };
+  var BUILD_ALIASES = { starter: "Starter, quoted at $850", standard: "Standard, quoted at $1,650", care: "Site Care, $29/month", unsure: "Not sure yet" };
   var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var CATS = [["exterior", "Exterior"], ["interior", "Interior"], ["team", "Team"], ["products", "Products"], ["jobs", "Jobs and projects"]];
   var MAX_PHOTOS = 20, MIN_SIDE = 720, MAX_EDGE = 2400, MAX_FILE_BYTES = 9 * 1024 * 1024;
@@ -24,11 +26,24 @@
   var seq = 0;
 
   /* ---------- plan from URL ---------- */
+  function selectedPlan() {
+    var el = form.querySelector("input[name=plan]:checked");
+    return el ? el.value : "";
+  }
+  function paintPlan() {
+    var website = selectedPlan() === "website";
+    var choice = $("website-choice");
+    if (choice) choice.hidden = !website;
+    if (submit) submit.textContent = website ? "Request a build" : "Continue to secure checkout";
+  }
   (function () {
-    var p = (new URLSearchParams(location.search).get("plan") || "").toLowerCase();
-    var key = PLAN_ALIASES[p];
+    var params = new URLSearchParams(location.search);
+    var key = PLAN_ALIASES[(params.get("plan") || "").toLowerCase()];
     if (key) form.querySelector('input[name=plan][value=' + key + ']').checked = true;
+    var build = BUILD_ALIASES[(params.get("build") || "").toLowerCase()];
+    if (build && $("website_build")) $("website_build").value = build;
   })();
+  form.querySelectorAll("input[name=plan]").forEach(function (radio) { radio.addEventListener("change", paintPlan); });
 
   /* ---------- hours ---------- */
   var hoursEl = $("hours");
@@ -167,7 +182,7 @@
   /* ---------- agreement gate ---------- */
   var agree = $("agree"), submit = $("submit");
   function gate() { submit.disabled = !agree.checked; $("submit-hint").style.display = agree.checked ? "none" : ""; }
-  agree.addEventListener("change", gate); gate();
+  agree.addEventListener("change", gate); gate(); paintPlan();
 
   /* ---------- validation ---------- */
   function validate() {
@@ -216,9 +231,9 @@
   }
   function collect() {
     var v = function (n) { return form.elements[n].value.trim(); };
-    var plan = form.querySelector("input[name=plan]:checked").value;
-    return {
-      plan: plan, plan_name: STRIPE[plan].name,
+    var plan = selectedPlan();
+    var record = {
+      plan: plan, plan_name: plan === "website" ? WEBSITE.name : STRIPE[plan].name,
       contact_name: v("contact_name"), email: v("email"), contact_phone: v("contact_phone"),
       business_name: v("business_name"), category: v("category"), business_phone: v("business_phone"),
       website: v("website"),
@@ -226,6 +241,8 @@
       service_area_cities: cities.slice(), hours: readHours(), services: v("services"),
       logo_expected: logo ? 1 : 0, photos_expected: photos.length
     };
+    if (plan === "website" && $("website_build")) record.website_build = $("website_build").value;
+    return record;
   }
   function acceptance() {
     return { accepted: true, version: VERSION, accepted_at: new Date().toISOString(), agreement_url: location.origin + "/agreement.html", text: AGREE_TEXT, page: location.href.split("?")[0] };
@@ -252,7 +269,7 @@
 
     busy = true; submit.disabled = true; $("after").innerHTML = "";
 
-    // Fallback until the intake endpoint is configured: pre-filled email (text only), then checkout.
+    // Fallback until the intake endpoint is configured: pre-filled email (text only), then checkout for paid plans.
     if (!CFG.endpoint) {
       var ref = newRef();
       var lines = ["AnswerPinned signup " + ref, "Plan: " + data.plan_name, "Name: " + data.contact_name, "Email: " + data.email, "Mobile: " + data.contact_phone,
@@ -263,11 +280,18 @@
         "Services: " + data.services.replace(/\n+/g, "; "),
         "Agreement " + acc.version + " accepted at " + acc.accepted_at + ": " + AGREE_TEXT,
         "", "(Please attach your logo and 10 to 20 real photos: exterior, interior, team, products, jobs.)"];
+      if (data.plan === "website") lines.splice(2, 0, "Website option: " + (data.website_build || "(not chosen)"), "Pricing: confirmed on intake. No card payment on this form.");
       var href = "mailto:hello@answerpinned.com?subject=" + encodeURIComponent("AnswerPinned signup " + ref + " - " + data.business_name) + "&body=" + encodeURIComponent(lines.join("\n"));
-      say("Step 1: send the email below so we have your details. Step 2: continue to secure checkout.");
-      $("after").innerHTML = '<div class="notice">Our online file upload is being switched on. For now, send your details and photos by email, then pay.</div>' +
-        '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">1. Open the email with my details</a></p>' +
-        '<p><a class="btn line" id="pay-btn" href="' + checkoutUrl(data.plan, data.email, ref).replace(/&/g, "&amp;") + '" rel="noopener">2. Continue to secure checkout</a></p>';
+      if (data.plan === "website") {
+        say("Request ready. We confirm the website price on intake before any deposit. This form does not take payment.");
+        $("after").innerHTML = '<div class="notice">Our online file upload is being switched on. For now, email your details and photos. We confirm the price before any deposit.</div>' +
+          '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">Email this website request</a></p>';
+      } else {
+        say("Step 1: send the email below so we have your details. Step 2: continue to secure checkout.");
+        $("after").innerHTML = '<div class="notice">Our online file upload is being switched on. For now, send your details and photos by email, then pay.</div>' +
+          '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">1. Open the email with my details</a></p>' +
+          '<p><a class="btn line" id="pay-btn" href="' + checkoutUrl(data.plan, data.email, ref).replace(/&/g, "&amp;") + '" rel="noopener">2. Continue to secure checkout</a></p>';
+      }
       window.location.href = href;
       busy = false; submit.disabled = false; return;
     }
@@ -292,6 +316,11 @@
       }
       try { await postRetry({ action: "finish", id: id, token: token, files_attempted: queue.length, files_failed: failed }, 2); } catch (x) {}
       setProgress(1);
+      if (data.plan === "website") {
+        say("Request saved (reference " + id + "). We confirm the website price on intake. There is no online payment for websites yet.");
+        $("after").innerHTML = '<div class="notice">Reference <strong>' + id + '</strong>. We will email you to confirm the price before any deposit.</div>';
+        busy = false; submit.disabled = !agree.checked; return;
+      }
       var go = checkoutUrl(data.plan, data.email, id);
       try { sessionStorage.setItem("ap_client_ref", id); } catch (x) {}
       if (failed.length) {

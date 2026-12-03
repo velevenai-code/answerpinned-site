@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Prototype of the AnswerPinned client portal. No account is created and Google is not contacted.">
+<title>Client portal prototype | AnswerPinned</title>
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<header class="top">
+<a class="brand" href="../index.html"><span class="pin" aria-hidden="true"></span>AnswerPinned</a>
+<div class="top-links">
+<span class="pill">Prototype</span>
+<a href="../pricing.html">Pricing</a>
+<a href="../index.html">Back to the site</a>
+</div>
+</header>
+<main class="wrap">
+<p class="banner">Prototype. These screens are a sample. No account is created, nothing is saved, and the Google button does not sign you in.</p>
+<h1>Client portal</h1>
+<p class="lede">A preview of how a shop would create an account, pick a tier, connect a Google Business Profile, and ask for a listing change. The live version will use Google's official sign-in. This page does not.</p>
+<ol class="progress" aria-label="Steps">
+<li id="crumb-account">1 · Account</li>
+<li id="crumb-plan">2 · Tier</li>
+<li id="crumb-google">3 · Google</li>
+<li id="crumb-app">4 · Requests</li>
+</ol>
+
+<section id="step-account" class="card">
+<h2>Create an account</h2>
+<p class="note">The password is cleared as soon as you continue. It is not stored.</p>
+<form id="account-form" method="post" action="#">
+<div class="row">
+<div><label for="name">Your name</label><input id="name" name="name" required autocomplete="name"></div>
+<div><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+</div>
+<label for="business">Business name</label>
+<input id="business" name="business" required autocomplete="organization">
+<label for="password">Password</label>
+<input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+<div class="actions"><button class="btn" type="submit">Create account</button></div>
+</form>
+</section>
+
+<section id="step-plan" class="card" hidden>
+<h2>Choose a tier</h2>
+<p class="note">This does not start a payment. Keep Pinned Plus is the $249/month plan for bigger businesses. We don't guarantee rankings.</p>
+<div class="grid" id="plan-grid"></div>
+<div class="actions">
+<button class="btn quiet" type="button" id="plan-back">Back</button>
+<button class="btn" type="button" id="plan-next" disabled>Continue</button>
+</div>
+</section>
+
+<section id="step-google" class="card" hidden>
+<h2>Connect Google Business Profile</h2>
+<p>The live portal will send you through Google's official sign-in, with the <code>business.manage</code> scope, and then read the profile with the Business Profile API. This button is only a mock.</p>
+<p><button class="google" type="button" id="google-button"><span class="g" aria-hidden="true"></span>Connect Google Business Profile</button></p>
+<div id="google-result"></div>
+<div class="actions">
+<button class="btn" type="button" id="google-continue" hidden>Open the request panel</button>
+</div>
+</section>
+
+<section id="step-app" hidden>
+<div class="shell">
+<div class="status">
+<article><h2>Account</h2><p id="who-name"></p><p id="who-business"></p><p class="note">Not saved. Refreshing the page clears it.</p></article>
+<article><h2>Tier</h2><p id="who-plan"></p></article>
+<article><h2>Google</h2><p id="who-google"></p></article>
+<article><button class="btn quiet" type="button" id="restart">Start over</button></article>
+</div>
+<div class="chat">
+<div class="thread" id="thread" aria-live="polite"></div>
+<form class="composer" id="chat-form">
+<div class="quick">
+<button type="button" data-ask="Please update our listing info. The phone should be (555) 010-0142 and we now install water heaters.">Update listing info</button>
+<button type="button" data-ask="Please update our hours to weekdays 7 to 6 and Saturday morning.">Update hours</button>
+<button type="button" data-ask="Please post a sale for an $89 spring AC tune-up.">Post a sale</button>
+</div>
+<div class="send">
+<label class="note" for="chat-input" style="position:absolute;left:-999px">Message</label>
+<input id="chat-input" name="message" placeholder="Ask for a listing, hours, or sale change" autocomplete="off">
+<button class="btn" type="submit">Send</button>
+</div>
+</form>
+</div>
+</div>
+</section>
+</main>
+<footer class="fine">AnswerPinned portal prototype · No Google call is made · <a href="../agreement.html">Service agreement</a></footer>
+<script src="portal.js"></script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 const FORM_ENDPOINT = "https://formspree.io/f/REPLACE_WITH_FORM_ID";
 // BOOKING LINK: replace with your Cal.com event link (e.g. https://cal.com/answerpinned/10min).
 const BOOKING_URL = "https://cal.com/REPLACE_WITH_USERNAME/10min";
-// PAYMENTS: every pay/plan button links to an on-site checkout page (checkout/*.html), whose Pay button opens a live Stripe Payment Link.
+// PAYMENTS: plan buttons link to checkout/*.html. The pay button continues to signup.html,
+// which requires the service agreement, then opens the existing Stripe Payment Link.
 
 document.addEventListener("DOMContentLoaded", () => {
   const btn = document.querySelector(".menu-btn"), nav = document.querySelector("nav");

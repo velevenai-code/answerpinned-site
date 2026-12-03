@@ -21,8 +21,9 @@ Google Drive, folder **AnswerPinned Clients** (owner hello@answerpinned.com):
 - Every signup also emails hello@answerpinned.com a summary (without the street address).
 
 ## Matching a payment to a record
-The form sends Stripe `client_reference_id = <Client ID>` and `prefilled_email`. In the Stripe Dashboard, a payment's
+The form sends Stripe `client_reference_id = <Client ID>` and `prefilled_email` for the $260 fix, Keep Pinned ($99/month), and Keep Pinned Plus ($249/month). In the Stripe Dashboard, a payment's
 "Client reference ID" equals the Client ID in the sheet, so you can find the folder the moment a client pays.
+A website request uses the same form (`?plan=website`) and the same agreement checkbox, but it is not sent to Stripe. The price is confirmed on intake.
 
 ## Notes
 - The endpoint can only ADD records. It never returns client data (GET returns a health check only).
