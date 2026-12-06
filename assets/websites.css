@@ -80,7 +80,7 @@ html[data-theme="dark"] .ws{
   margin-top:22px;background:var(--ws-soft);border:1px solid var(--ws-line);border-radius:18px;padding:16px 18px;
 }
 .ws-deposit strong{color:var(--ws-navy)}
-.ws-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.ws-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
 .ws-card{
   background:var(--ws-surface);border:1px solid var(--ws-line);border-radius:20px;
   box-shadow:var(--ws-shadow);padding:22px;display:flex;flex-direction:column;min-width:0;
