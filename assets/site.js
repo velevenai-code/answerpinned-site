@@ -1,4 +1,40 @@
-// AnswerPinned site script
+// AnswerPinned site script (v2 site system, Dec 2026)
+// Header: one <nav>; the menu list is a native popover when the links do not fit, and an inline row when they do.
+(function () {
+  const header = document.querySelector("header.site"), list = document.getElementById("site-menu");
+  if (!header || !list) return;
+  const bar = header.querySelector(".bar"), btn = header.querySelector(".menu-btn");
+  if (!HTMLElement.prototype.hasOwnProperty("popover")) { // old browsers: simple disclosure instead of a popover
+    list.removeAttribute("popover"); list.hidden = true; btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("click", () => { list.hidden = !list.hidden; btn.setAttribute("aria-expanded", String(!list.hidden)); });
+    return;
+  }
+  let lastW = 0;
+  function layout() {
+    const w = bar.clientWidth, wide = header.classList.contains("is-wide");
+    if (!wide && w <= lastW) return; // collapsed: only remeasure when the header grows
+    lastW = w;
+    const wasOpen = list.matches(":popover-open");
+    header.classList.add("is-measuring", "is-wide");
+    list.removeAttribute("popover");
+    const fits = bar.scrollWidth <= bar.clientWidth + 1;
+    header.classList.toggle("is-wide", fits);
+    if (!fits) { list.setAttribute("popover", "auto"); if (wasOpen) list.showPopover(); }
+    requestAnimationFrame(() => header.classList.remove("is-measuring"));
+  }
+  layout();
+  if ("ResizeObserver" in window) { const ro = new ResizeObserver(layout); ro.observe(bar); ro.observe(list); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastW = 0; layout(); });
+  list.addEventListener("click", (e) => { if (e.target.closest("a") && list.matches(":popover-open")) list.hidePopover(); });
+})();
+// Slow reveal for content that starts below the fold (never hides what is already on screen; off for reduced motion).
+function reveal() {
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("lite")) return;
+  const els = [...document.querySelectorAll("main section h2, main section .sub, main .card, main .hardship, main [data-rv]")]
+    .filter((el) => el.getBoundingClientRect().top > innerHeight * 0.95 && !el.closest(".no-rv"));
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  els.forEach((el, i) => { el.classList.add("rv"); el.style.transitionDelay = (i % 3) * 90 + "ms"; io.observe(el); });
+}
 // FORM BACKEND: replace FORM_ENDPOINT with your Formspree (https://formspree.io/f/xxxx) or Tally endpoint before launch.
 const FORM_ENDPOINT = "https://formspree.io/f/REPLACE_WITH_FORM_ID";
 // BOOKING LINK: replace with your Cal.com event link (e.g. https://cal.com/answerpinned/10min).
@@ -7,8 +43,8 @@ const BOOKING_URL = "https://cal.com/REPLACE_WITH_USERNAME/10min";
 // which requires the service agreement, then opens the existing Stripe Payment Link.
 
 document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.querySelector(".menu-btn"), nav = document.querySelector("nav");
-  if (btn) { btn.setAttribute("aria-expanded", "false"); btn.addEventListener("click", () => btn.setAttribute("aria-expanded", nav.classList.toggle("open") ? "true" : "false")); }
+  const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  addEventListener("load", () => later(reveal, { timeout: 1500 }), { once: true });
   // Until a booking link is set, "Book a call" buttons open an email to hello@answerpinned.com instead.
   const booking = BOOKING_URL.includes("REPLACE") ? "mailto:hello@answerpinned.com?subject=Free%2010-minute%20call" : BOOKING_URL;
   document.querySelectorAll("[data-booking]").forEach(a => a.href = booking);

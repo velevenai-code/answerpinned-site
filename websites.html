@@ -6,15 +6,20 @@
 <title>Websites | AnswerPinned</title>
 <meta name="description" content="AnswerPinned builds a mobile-friendly website for a local shop. Starter is $850. Standard is $1,650. A 3D accent add-on is $250 on Starter or Standard, and a full 3D hero add-on on Standard is $700. Interactive 3D Website is $2,950. Optional Site Care is $29 a month. Price is confirmed on intake. You own the domain.">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/websites.css">
-<script>
-(function () {
-  try {
-    var theme = localStorage.getItem("ap-theme");
-    if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
-  } catch (error) {}
-})();
-</script>
+<link rel="stylesheet" href="assets/style.css">
+<meta name="theme-color" content="#FBF8F1">
+<link rel="preload" href="assets/fonts/playfair-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://answerpinned.com/websites.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AnswerPinned">
+<meta property="og:title" content="Websites | AnswerPinned">
+<meta property="og:description" content="AnswerPinned builds a mobile-friendly website for a local shop. Starter is $850. Standard is $1,650. A 3D accent add-on is $250 on Starter or Standard, and a full 3D hero add-on on Standard is $700. Interactive 3D Website is $2,950. Optional Site Care is $29 a month. Price is confirmed on intake. You own the domain.">
+<meta property="og:url" content="https://answerpinned.com/websites.html">
+<meta property="og:image" content="https://answerpinned.com/assets/v2/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A glossy teal AnswerPinned map pin standing over a stylized city map (3D render)">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"AnswerPinned website builds","url":"https://answerpinned.com/websites.html","itemListElement":[
 {"@type":"ListItem","position":1,"item":{"@type":"Offer","name":"Starter website","price":"850.00","priceCurrency":"USD","description":"One-page site, one time. Price confirmed on intake."}},
 {"@type":"ListItem","position":2,"item":{"@type":"Offer","name":"Standard website","price":"1650.00","priceCurrency":"USD","description":"Five-page site, one time. Optional 3D hero add-on is $700 more ($2,350 total). Price confirmed on intake."}},
@@ -24,37 +29,36 @@
 {"@type":"ListItem","position":6,"item":{"@type":"Offer","name":"Starter website with 3D accent add-on","price":"1100.00","priceCurrency":"USD","description":"Starter one-page site plus the 3D accent add-on: a small animated 3D element in the header, with a still header on phones and for reduced motion. Price confirmed on intake."}},
 {"@type":"ListItem","position":7,"item":{"@type":"Offer","name":"Standard website with 3D accent add-on","price":"1900.00","priceCurrency":"USD","description":"Standard five-page site plus the 3D accent add-on: a small animated 3D element in the header, with a still header on phones and for reduced motion. Price confirmed on intake."}}
 ]}</script>
+<style>
+.deposit-box{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:14px;padding:20px 24px;margin:0 0 clamp(32px,4vw,48px);font-size:15.5px}
+.deposit-box p{margin:0}
+.ws-cards .card{display:flex;flex-direction:column}
+.ws-cards .card ul.ticks{flex:1;margin-bottom:22px}
+.ws-cards .card-cta{margin:0}
+.ws-cards .card ul.ticks li{font-size:15.5px}
+</style>
 </head>
-<body class="ws">
-<header class="ws-top">
-<a class="ws-brand" href="index.html"><span class="ws-pin" aria-hidden="true"></span>AnswerPinned</a>
-<div class="ws-actions">
-<button class="ws-theme" type="button" id="theme">Dark mode</button>
-<button class="ws-menu menu-btn" type="button" aria-label="Menu">☰</button>
-<nav>
-<a href="index.html">Home</a>
-<a href="services.html">What we manage</a>
-<a href="websites.html" aria-current="page">Websites</a>
-<a href="pricing.html">Pricing</a>
-<a href="faq.html">FAQ</a>
-<a href="contact.html">Contact</a>
-<a class="cta" href="scan.html">Free scan</a>
-</nav>
-</div>
-</header>
-<main class="ws-wrap">
-<p class="ws-eyebrow">Optional · websites</p>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="index.html"><span class="pin" aria-hidden="true"></span><span>AnswerPinned<small>a Veleven Tech company</small></span></a>
+<nav class="primary" aria-label="Primary"><button class="menu-btn" type="button" popovertarget="site-menu" aria-controls="site-menu"><span class="bars" aria-hidden="true"></span><span>Menu</span></button><ul id="site-menu" class="menu" popover="auto"><li><a href="estimator.html">Visibility check</a></li><li><a href="services.html">What we manage</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="websites.html" aria-current="page">Websites</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="pricing.html#hardship">Hardship</a></li><li><a href="faq.html">FAQ</a></li><li><a href="getting-started.html">Get started</a></li><li><a class="cta" href="scan.html">Free scan</a></li></ul></nav>
+</div></header>
+<main id="main">
+<div class="page-head has-pin"><div class="accent" aria-hidden="true"><img src="assets/v2/pin-accent.webp" alt="" width="360" height="480" decoding="async"></div><div class="wrap">
+<p class="eyebrow">Optional · websites</p>
 <h1>A website for your shop</h1>
-<p class="ws-lede">This is a separate service from the Google identity fix and the monthly Keep Pinned plans. We build a clean, mobile-friendly site: a simple layout, light and dark modes, and a call button that works on a phone. You own the domain. We host the files on GitHub Pages, not on a locked website builder.</p>
-<p class="ws-lede">We do not promise search rankings, traffic, or sales. You provide the photos. We draft the words from what you tell us, and nothing goes live until you approve it.</p>
-<p class="ws-deposit"><strong>Website builds require a 50% deposit before work starts, with the balance due at launch.</strong> Starter is $425 to start and $425 at launch ($850). Standard is $825 to start and $825 at launch ($1,650). Starter with the 3D accent add-on is $550 then $550 ($1,100). Standard with the 3D accent add-on is $950 then $950 ($1,900). Standard with the 3D hero add-on is $1,175 then $1,175 ($2,350). Interactive 3D Website is $1,475 then $1,475 ($2,950). Request a build and we confirm the price on intake before any deposit. There is no Stripe checkout for websites yet.</p>
-
-<div class="ws-grid">
-<article class="ws-card">
-<p class="ws-eyebrow">Starter</p>
-<p class="ws-price">$850<small>one time</small></p>
+<p class="sub">This is a separate service from the Google identity fix and the monthly Keep Pinned plans. We build a clean, mobile-friendly site: a simple layout, light and dark modes, and a call button that works on a phone. You own the domain. We host the files on GitHub Pages, not on a locked website builder.</p>
+<p class="sub" style="margin-top:16px">We do not promise search rankings, traffic, or sales. You provide the photos. We draft the words from what you tell us, and nothing goes live until you approve it.</p>
+</div></div>
+<section class="tight"><div class="wrap">
+<div class="deposit-box"><p class="deposit"><strong>Website builds require a 50% deposit before work starts, with the balance due at launch.</strong> Starter is $425 to start and $425 at launch ($850). Standard is $825 to start and $825 at launch ($1,650). Starter with the 3D accent add-on is $550 then $550 ($1,100). Standard with the 3D accent add-on is $950 then $950 ($1,900). Standard with the 3D hero add-on is $1,175 then $1,175 ($2,350). Interactive 3D Website is $1,475 then $1,475 ($2,950). Request a build and we confirm the price on intake before any deposit. There is no Stripe checkout for websites yet.</p></div>
+<div class="grid g2 ws-cards">
+<article class="card">
+<div class="step">Starter</div>
+<div class="price">$850<small> one time</small></div>
 <p>A one-page site for a single-location shop.</p>
-<ul>
+<ul class="ticks">
 <li>One scrolling page: services, about, hours, a map or service area, and contact</li>
 <li>Copy drafted from your intake and approved by you. We do not invent years in business, review counts, or prices</li>
 <li>Your photos, up to about 12. Placeholders stay labeled until you send photos. No photoshoot</li>
@@ -67,13 +71,13 @@
 <li>You get the site files, a one-page note on how to request an edit, and the DNS steps for your domain</li>
 <li>Optional 3D accent add-on: +$250 (total $1,100). A small animated 3D touch in the header, such as a floating map pin with your initials. It loads after the page and adds about 30 KB. Phones and reduced-motion settings get the still header. This is not the full 3D hero. We do not promise search rankings, traffic, or sales. <a href="signup.html?plan=website&amp;build=starter3da">Request Starter with the 3D accent</a></li>
 </ul>
-<a class="ws-btn" href="signup.html?plan=website&amp;build=starter">Request a Starter build</a>
+<p class="card-cta"><a class="btn solid" href="signup.html?plan=website&amp;build=starter">Request a Starter build</a></p>
 </article>
-<article class="ws-card plus">
-<p class="ws-eyebrow">Standard</p>
-<p class="ws-price">$1,650<small>one time</small></p>
+<article class="card">
+<div class="step">Standard</div>
+<div class="price">$1,650<small> one time</small></div>
 <p>A five-page site when you want room for each service.</p>
-<ul>
+<ul class="ticks">
 <li>Home, Services, About, Reviews, and Contact</li>
 <li>Everything in Starter</li>
 <li>Up to about 25 of your photos</li>
@@ -83,28 +87,27 @@
 <li>Optional 3D accent add-on: +$250 (total $1,900). The same small animated 3D touch in the header as on Starter, with a still header on phones. Not the full 3D hero. We do not promise search rankings, traffic, or sales. <a href="signup.html?plan=website&amp;build=standard3da">Request Standard with the 3D accent</a></li>
 <li>Optional 3D hero add-on: +$700 (total $2,350). The bigger option: a full WebGL 3D scene across the top of the home page, with a lite or still version of the same page so speed and search basics still hold. No ranking promise. <a href="signup.html?plan=website&amp;build=standard3d">Request Standard with the 3D hero</a></li>
 </ul>
-<a class="ws-btn" href="signup.html?plan=website&amp;build=standard">Request a Standard build</a>
+<p class="card-cta"><a class="btn solid" href="signup.html?plan=website&amp;build=standard">Request a Standard build</a></p>
 </article>
-
-<article class="ws-card plus">
-<p class="ws-eyebrow">Interactive 3D Website</p>
-<p class="ws-price">$2,950<small>one time</small></p>
+<article class="card feature">
+<div class="step">Interactive 3D Website</div>
+<div class="price">$2,950<small> one time</small></div>
 <p>A custom 3D interactive site we build in-house. Capable devices get a 3D scene. Everyone else gets a still, lite version of the same page, so the site stays fast and the usual on-page search basics still hold. We do not promise search rankings, traffic, or sales.</p>
-<ul>
+<ul class="ticks">
 <li>A custom 3D interactive scene for your business, built by us</li>
 <li>A lite, still version of the same page for phones or browsers that skip 3D</li>
 <li>Everything in Standard: five pages, your photos, a call button, a contact form, and two revision rounds</li>
 <li>Page title, description, headings, a sitemap, and local-business facts you confirm. No ranking promise</li>
 <li>Ready in about 15 business days after we have your answers, copy direction, photos, and any object we should model</li>
-<li>Two fictional examples: a <a href="assets/demo/3d-coffee/">coffee roaster</a> and a <a href="assets/demo/3d-charter/">boat charter</a>. These demos are labeled as fiction and are not listed for search engines</li>
+<li>Fictional examples: a <a href="assets/demo/3d-coffee-v2/">coffee roaster (v2)</a>, the earlier <a href="assets/demo/3d-coffee/">coffee roaster</a> and a <a href="assets/demo/3d-charter/">boat charter</a>. These demos are labeled as fiction and are not listed for search engines. This site's own homepage is built at this tier</li>
 </ul>
-<a class="ws-btn" href="signup.html?plan=website&amp;build=3d">Request an Interactive 3D Website</a>
+<p class="card-cta"><a class="btn solid" href="signup.html?plan=website&amp;build=3d">Request an Interactive 3D Website</a></p>
 </article>
-<article class="ws-card">
-<p class="ws-eyebrow">Site Care · optional</p>
-<p class="ws-price">$29<small>/month</small></p>
+<article class="card">
+<div class="step">Site Care · optional</div>
+<div class="price">$29<small> /month</small></div>
 <p>Month to month. Cancel anytime. Not the same as Keep Pinned, which covers your Google listing.</p>
-<ul>
+<ul class="ticks">
 <li>Hosting on GitHub Pages and HTTPS</li>
 <li>A monthly uptime check</li>
 <li>Up to two small edits a month: hours, a phone number, a sentence, a photo swap, or a review you supply</li>
@@ -113,18 +116,17 @@
 <li>$19/month if you already pay for Keep Pinned ($99/month)</li>
 <li>Included with Keep Pinned Plus ($249/month, for bigger businesses: 2–9 locations, a larger team of about 16 or more, or more services and categories) for each location that has an AnswerPinned-built site. Plus does not include a new website. The one-time build is still billed</li>
 </ul>
-<a class="ws-btn" href="signup.html?plan=website&amp;build=care">Request Site Care</a>
+<p class="card-cta"><a class="btn solid" href="signup.html?plan=website&amp;build=care">Request Site Care</a></p>
 </article>
-</div>
-
-<section class="ws-block">
+</div></div></section>
+<section class="alt"><div class="wrap grid g2">
+<div>
 <h2>How this fits the other offers</h2>
-<p class="ws-lede">Start with the free audit. The $260 Google identity fix makes your name, phone, and address match, including the website field once a site exists. A Starter, Standard, or Interactive 3D site is a one-time add-on. The 3D accent ($250, Starter or Standard) is a small animated header touch. The 3D hero ($700, Standard only) is a full 3D scene. Keep Pinned keeps the Google listing in good shape. Site Care keeps the website itself updated.</p>
-</section>
-
-<section class="ws-block">
+<p class="sub">Start with the free audit. The $260 Google identity fix makes your name, phone, and address match, including the website field once a site exists. A Starter, Standard, or Interactive 3D site is a one-time add-on. The 3D accent ($250, Starter or Standard) is a small animated header touch. The 3D hero ($700, Standard only) is a full 3D scene. Keep Pinned keeps the Google listing in good shape. Site Care keeps the website itself updated.</p>
+<p><a class="btn ghost" href="pricing.html#websites">Website prices with our other plans</a></p></div>
+<div>
 <h2>Not included unless we quote it</h2>
-<ul>
+<ul class="ticks">
 <li>Online stores, paid ads, or social media setup and posting</li>
 <li>Custom booking or payment software. We can link to a tool you already use</li>
 <li>Logo design, photography, or blog writing</li>
@@ -132,46 +134,15 @@
 <li>A mailbox. Hosting does not include email at your domain</li>
 <li>A larger change after launch, such as a new page or a redesign</li>
 </ul>
-<p class="ws-fine" style="margin-top:14px">You own the domain. You pay the registrar, usually about $12–$20 a year, in your name. The contact form is chosen before work starts and sends messages to you. Larger changes after launch are quoted separately. Nothing starts until you say yes and the 50% deposit is in.</p>
-</section>
-</main>
-<footer class="ws-foot">
-<div class="ws-wrap">
-<p><strong style="color:var(--ws-navy)">AnswerPinned</strong> · A simple website, if you need one.</p>
-<nav>
-<a href="index.html">Home</a>
-<a href="pricing.html">Pricing</a>
-<a href="pricing.html#websites">Website prices</a>
-<a href="privacy.html">Privacy</a>
-<a href="portal/">Portal prototype</a>
-<a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a>
-</nav>
-<p class="ws-fine" style="margin-top:8px">We do not promise rankings, traffic, or sales.</p>
+<p class="note" style="margin-top:14px">You own the domain. You pay the registrar, usually about $12–$20 a year, in your name. The contact form is chosen before work starts and sends messages to you. Larger changes after launch are quoted separately. Nothing starts until you say yes and the 50% deposit is in.</p>
 </div>
-</footer>
+</div></section>
+</main>
+<footer><div class="wrap">
+<div class="f-top"><div><p class="f-brand">AnswerPinned</p><p>A Veleven Tech company · Google &amp; local visibility for small businesses. We find what's wrong, fix your Google identity, and keep it up.</p></div>
+<nav class="f-links" aria-label="Footer"><a href="getting-started.html">Get started</a><a href="services.html">What we manage</a><a href="how-it-works.html">How it works</a><a href="websites.html">Websites</a><a href="index.html#work">See our work</a><a href="pricing.html">Pricing</a><a href="getting-started.html#policies">Policies</a><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="agreement.html">Terms (service agreement)</a><a href="contact.html">Contact</a><a href="portal/">Portal prototype</a></nav></div>
+<p class="legal">© <span id="year"></span> Veleven Tech LLC · 8080 Harborview Rd., Birch Bay, WA 98230 · <a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a><br>We never guarantee rankings and we never post fake reviews.</p>
+</div></footer>
 <script src="assets/site.js"></script>
-<script>
-(function () {
-  var root = document.documentElement;
-  var button = document.getElementById("theme");
-  function current() {
-    var set = root.getAttribute("data-theme");
-    if (set === "light" || set === "dark") return set;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  function paint() {
-    var mode = current();
-    button.textContent = mode === "dark" ? "Light mode" : "Dark mode";
-    button.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
-  }
-  button.addEventListener("click", function () {
-    var next = current() === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try { localStorage.setItem("ap-theme", next); } catch (error) {}
-    paint();
-  });
-  paint();
-})();
-</script>
 </body>
 </html>
