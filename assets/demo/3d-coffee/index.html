@@ -83,12 +83,11 @@ footer{background:var(--bg);color:#cdb99c;font-size:14px;padding:24px 20px 90px;
 <script>
 (function(){
 var st=document.getElementById('stage'),hint=document.getElementById('hint'),loaded=false;
-function webgl(){try{var c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
 function load(){if(loaded)return;loaded=true;hint.textContent='Loading 3D...';
  import('./hero3d.js').then(function(m){if(m.start(st)){st.classList.add('is3d');hint.textContent='Drag to spin, or use the left and right arrow keys.'}else{hint.textContent='3D is not available on this device.'}}).catch(function(){hint.textContent='';loaded=false});}
 function optIn(msg){var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='View in 3D';b.onclick=function(){b.remove();load()};hint.textContent=msg+' ';hint.appendChild(b);}
 var nav=navigator,con=nav.connection||{};
-if(!webgl()){hint.textContent='';return}
+if(/[?&]lite\b/.test(location.search)){optIn('Light version.');return}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){optIn('Motion is reduced on your device.');return}
 if(con.saveData||/(^|-)(2g|3g)$/.test(con.effectiveType||'')||(nav.deviceMemory&&nav.deviceMemory<4)||(nav.hardwareConcurrency&&nav.hardwareConcurrency<4)){optIn('Showing a light version to save data and battery.');return}
 function go(){var f=function(){setTimeout(load,300)};('requestIdleCallback' in window)?requestIdleCallback(f,{timeout:3000}):f()}
