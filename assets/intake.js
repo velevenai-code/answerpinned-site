@@ -11,7 +11,7 @@
   };
   var WEBSITE = { name: "Website build (price confirmed on intake)" };
   var PLAN_ALIASES = { fix: "fix", "260": "fix", shop: "shop", small: "shop", "99": "shop", growing: "growing", "249": "growing", website: "website", build: "website" };
-  var BUILD_ALIASES = { starter: "Starter, quoted at $850", standard: "Standard, quoted at $1,650", standard3d: "Standard with 3D hero add-on, quoted at $2,350", hero: "Standard with 3D hero add-on, quoted at $2,350", "3d-hero": "Standard with 3D hero add-on, quoted at $2,350", "3d": "Interactive 3D Website, quoted at $2,950", interactive: "Interactive 3D Website, quoted at $2,950", interactive3d: "Interactive 3D Website, quoted at $2,950", care: "Site Care, $29/month", unsure: "Not sure yet" };
+  var BUILD_ALIASES = { starter: "Starter, quoted at $850", starter3da: "Starter with 3D accent add-on, quoted at $1,100", standard: "Standard, quoted at $1,650", standard3da: "Standard with 3D accent add-on, quoted at $1,900", accent: "Standard with 3D accent add-on, quoted at $1,900", standard3d: "Standard with 3D hero add-on, quoted at $2,350", hero: "Standard with 3D hero add-on, quoted at $2,350", "3d-hero": "Standard with 3D hero add-on, quoted at $2,350", "3d": "Interactive 3D Website, quoted at $2,950", interactive: "Interactive 3D Website, quoted at $2,950", interactive3d: "Interactive 3D Website, quoted at $2,950", care: "Site Care, $29/month", unsure: "Not sure yet" };
   var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var CATS = [["exterior", "Exterior"], ["interior", "Interior"], ["team", "Team"], ["products", "Products"], ["jobs", "Jobs and projects"]];
   var MAX_PHOTOS = 20, MIN_SIDE = 720, MAX_EDGE = 2400, MAX_FILE_BYTES = 9 * 1024 * 1024;

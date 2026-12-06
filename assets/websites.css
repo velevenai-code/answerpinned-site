@@ -74,7 +74,7 @@ html[data-theme="dark"] .ws{
 .ws nav a[aria-current="page"]{background:var(--ws-soft);color:var(--ws-teal-ink)}
 .ws nav a.cta{background:var(--ws-teal);color:#fff}
 .ws-wrap{width:min(1080px,100%);margin:0 auto;padding:36px 16px 56px}
-.ws-eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--ws-teal);margin-bottom:10px}
+.ws-eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--ws-teal-ink);margin-bottom:10px}
 .ws-lede{color:var(--ws-muted);max-width:68ch;margin:14px 0 0}
 .ws-deposit{
   margin-top:22px;background:var(--ws-soft);border:1px solid var(--ws-line);border-radius:18px;padding:16px 18px;
@@ -97,6 +97,11 @@ html[data-theme="dark"] .ws{
   font-weight:750;text-align:center;
 }
 .ws-btn:hover{filter:brightness(1.05)}
+/* .ws a (0,1,1) was overriding the button text color; keep CTA text readable in both themes */
+.ws a.ws-btn{background:#0a6f65;color:#fff}
+html[data-theme="dark"] .ws a.ws-btn{background:#3dcebf;color:#0b1a1f}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ws a.ws-btn{background:#3dcebf;color:#0b1a1f}}
+.ws a.ws-btn.quiet{background:transparent;color:var(--ws-ink)}
 .ws-btn.quiet{background:transparent;color:var(--ws-ink);border:1px solid var(--ws-line);margin-top:10px}
 .ws-block{margin-top:40px}
 .ws-block ul{margin:10px 0 0;padding-left:1.1rem}
