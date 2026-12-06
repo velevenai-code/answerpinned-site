@@ -1,0 +1,13 @@
+{
+  "brand": "LARCH HOLLOW",
+  "tagline": "Coffee Roasters \u00b7 Bellingham, WA",
+  "name": "Fogbank Blend",
+  "roast": "Medium-Dark Roast",
+  "origin": "Huila, Colombia & Sidama, Ethiopia",
+  "notes": ["Dark chocolate", "Toasted hazelnut", "Marionberry"],
+  "weight": "12 oz (340 g)",
+  "roasted": "Roasted Tuesdays & Fridays",
+  "logo": "logo.svg",
+  "disclaimer": "Fictional demo brand",
+  "colors": {"paper": "#f3ead8", "ink": "#2b1a10", "accent": "#a8451a"}
+}

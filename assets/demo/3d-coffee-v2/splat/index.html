@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>3D walk-around (demo)</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#140c07;color:#f3ead8;font:14px/1.4 system-ui,-apple-system,sans-serif}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#ffb36b;font-weight:600}
+#spinner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#spinner::after{content:"Loading 3D scan\2026";opacity:.8}
+#progress{position:absolute;top:0;left:0;height:3px;background:#c8743a;transition:width .2s}
+#fps,#camid{display:none}
+.cap{position:absolute;left:12px;right:12px;bottom:10px;text-align:center;font-size:12px;opacity:.85;text-shadow:0 1px 3px #000}
+.cap a{color:inherit}
+.tip{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:13px;opacity:.85;text-shadow:0 1px 3px #000;pointer-events:none}
+</style></head><body>
+<canvas id="canvas"></canvas><div id="spinner"></div><div id="message"></div><div id="progress"></div><span id="fps"></span><span id="camid"></span>
+<div class="tip">Drag to look around. Pinch or scroll to move closer.</div>
+<div class="cap">Sample scan: &ldquo;Houseplant&rdquo; by <a href="https://github.com/marcelpadilla/splats" target="_blank" rel="noopener">Marcel Padilla</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, unmodified. A stand-in for the onsite scan a real client gets. Viewer: <a href="https://github.com/antimatter15/splat" target="_blank" rel="noopener">antimatter15/splat</a> (MIT).</div>
+<script>window.SPLAT_VIEW=(function(){var q=new URLSearchParams(location.search);return [1,0,0,0,0,1,0,0,0,0,1,0,+(q.get("x")||0),+(q.get("y")||0),+(q.get("z")||2.6),1]})();</script>
+<script src="main.js"></script>
+</body></html>
