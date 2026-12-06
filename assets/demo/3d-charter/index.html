@@ -97,7 +97,7 @@ footer{background:var(--deep);color:#b7d0d8;font-size:14px;padding:24px 20px 90p
 (function(){
 var st=document.getElementById('stage'),hint=document.getElementById('hint'),loaded=false;
 function load(){if(loaded)return;loaded=true;hint.textContent='Loading 3D...';
- import('./hero3d.js?v=3').then(function(m){if(m.start(st)){st.classList.add('is3d');hint.textContent='Drag to look around, or use the left and right arrow keys.'}else{hint.textContent='3D is not available on this device.'}}).catch(function(){hint.textContent='';loaded=false});}
+ import('./hero3d.js?v=4').then(function(m){if(m.start(st)){st.classList.add('is3d');hint.textContent='Drag to look around, or use the left and right arrow keys.'}else{hint.textContent='3D is not available on this device.'}}).catch(function(){hint.textContent='';loaded=false});}
 function optIn(msg){var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='View in 3D';b.onclick=function(){b.remove();load()};hint.textContent=msg+' ';hint.appendChild(b);}
 var nav=navigator,con=nav.connection||{};
 if(/[?&]lite\b/.test(location.search)){optIn('Light version.');return}
