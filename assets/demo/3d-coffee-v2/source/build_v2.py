@@ -3,7 +3,7 @@
 import subprocess, os, glob, base64, io, shutil, sys
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/workspace/ap-site-v2/assets/demo/3d-coffee-v2'
+OUT = [a for a in sys.argv[1:] if not a.startswith('--')][0] if [a for a in sys.argv[1:] if not a.startswith('--')] else '/workspace/ap-site-v2/assets/demo/3d-coffee-v2'
 N = 64
 Q = {'d': 80, 'm': 78}
 dims = {}; lqip = {}

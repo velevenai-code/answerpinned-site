@@ -16,7 +16,7 @@ if(!d.classList.contains('seq'))return;
 var set=matchMedia('(max-aspect-ratio: 1/1)').matches?'m':'d',imgs=new Array(N),started=false,cur=0,tgt=0,ctx=cv.getContext('2d',{alpha:false}),drawn=-1,raf=0,heroTop=0,heroLen=1;
 function pad(i){return('00'+(i+1)).slice(-3)}
 function measure(){heroTop=hero.offsetTop;heroLen=Math.max(1,hero.offsetHeight-innerHeight)}
-function size(){var r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(st.clientWidth*r);cv.height=Math.round(st.clientHeight*r);drawn=-1;measure();kick()}
+function size(){var r=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);drawn=-1;measure();kick()}
 function nearest(i){for(var k=0;k<N;k++){if(imgs[i-k]&&imgs[i-k].ok)return i-k;if(imgs[i+k]&&imgs[i+k].ok)return i+k}return -1}
 function tick(){raf=0;var p=Math.min(1,Math.max(0,(scrollY-heroTop)/heroLen));tgt=p*(N-1);
  st.style.setProperty('--p',p.toFixed(3));

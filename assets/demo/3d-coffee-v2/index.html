@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="seq/m/f001.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" href="seq/d/f001.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
-<link rel="preload" href="fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="young-serif.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 /* Before first paint: full scroll film, or the static light version (data saver, slow network, low-power device, reduced motion). */
 (function(){var d=document.documentElement,n=navigator,c=n.connection||{},q=location.search;
@@ -17,9 +17,8 @@ if(/[?&]full\b/.test(q))lite=false;d.className=lite?'lite':'seq';})();
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Larch Hollow Coffee Roasters (FICTIONAL DEMO)","description":"Fictional demo business created by AnswerPinned to illustrate a photoreal website. Not a real business.","url":"https://answerpinned.com/assets/demo/3d-coffee-v2/","image":"https://answerpinned.com/assets/demo/3d-coffee-v2/seq/d/f001.webp","telephone":"+1-360-555-0100","priceRange":"$$","servesCuisine":"Coffee","address":{"@type":"PostalAddress","streetAddress":"123 Example Street","addressLocality":"Bellingham","addressRegion":"WA","postalCode":"98225","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":48.7519,"longitude":-122.4787},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"06:30","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"07:30","closes":"15:00"}],"areaServed":"Whatcom County, WA"}</script>
 <style>
-@font-face{font-family:Fraunces;src:url(fraunces-600.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:Fraunces;src:url(fraunces-400.woff2) format("woff2");font-weight:400;font-display:swap}
-:root{--bg:#140c07;--bg2:#1d130c;--ink:#2a1a10;--cream:#f3ead8;--muted:#cdbb9f;--rust:#b4501f;--kraft:#d2ae80;--serif:Fraunces,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.61,.36,1);--spring:linear(0,.147,.408,.643,.81,.913,.969,.995,1.005,1.007,1.006,1.004,1.002,1.001,1)}
+@font-face{font-family:"Young Serif";src:url(young-serif.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#140c07;--bg2:#1d130c;--ink:#2a1a10;--cream:#f3ead8;--muted:#cdbb9f;--rust:#b4501f;--kraft:#d2ae80;--serif:"Young Serif",Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--ease:cubic-bezier(.22,.61,.36,1);--ease-out-expo:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;font:400 17px/1.6 var(--sans);color:var(--cream);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -29,7 +28,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 .demo{position:relative;z-index:30;background:#f3d98a;color:#3a2900;text-align:center;font:600 13px/1.35 var(--sans);padding:7px 14px}
 .demo a{text-decoration:underline}
 header.top{position:absolute;z-index:20;left:0;right:0;top:34px;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(18px,4vw,48px)}
-.brand{font:600 18px/1 var(--serif);letter-spacing:.14em;text-decoration:none}
+.brand{font:400 18px/1 var(--serif);letter-spacing:.14em;text-decoration:none;white-space:nowrap}
+@media(max-width:420px){.brand{font-size:16px;letter-spacing:.08em}header.top nav a{margin-left:12px}}
 header.top nav a{margin-left:clamp(14px,2.4vw,28px);text-decoration:none;font-size:14px;letter-spacing:.06em;opacity:.88;padding:12px 0;transition:opacity .2s}
 header.top nav a:hover{opacity:1}
 #hero{position:relative;height:340vh;background:var(--bg)}
@@ -47,26 +47,25 @@ header.top nav a:hover{opacity:1}
 .seq .beat{opacity:var(--o,0);transform:translate3d(0,calc((1 - var(--o,0)) * 22px),0)}
 .seq .beat.b1{--o:1}
 .lite .beat.b2,.lite .beat.b3{display:none}
-.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--kraft);margin:0 0 14px}
-.beat h1,.beat h2{font:600 clamp(38px,6.4vw,78px)/1.02 var(--serif);letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.beat h1,.beat h2{font:400 clamp(36px,5.2vw,64px)/1.02 var(--serif);letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .beat h2{font-size:clamp(32px,5vw,62px)}
 .beat p{margin:0 0 22px;max-width:30em;color:#efe5d2;font-size:clamp(16px,1.5vw,18px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 24px;min-height:48px;border-radius:999px;font:600 15px/1 var(--sans);letter-spacing:.02em;text-decoration:none;border:1px solid rgba(243,234,216,.55);color:var(--cream);background:rgba(20,12,7,.35);cursor:pointer;transition:background-color .25s var(--ease),transform .5s var(--spring)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 24px;min-height:48px;border-radius:999px;font:600 15px/1 var(--sans);letter-spacing:.02em;text-decoration:none;border:1px solid rgba(243,234,216,.55);color:var(--cream);background:rgba(20,12,7,.35);cursor:pointer;transition:background-color .25s var(--ease),transform .5s var(--ease-out-expo)}
 .btn:hover{background-color:rgba(243,234,216,.14);transform:translate3d(0,-2px,0)}
 .btn:active{transform:scale(.97)}
 .btn.call{background:var(--rust);border-color:var(--rust);color:#fff}
-.btn.call:hover{background-color:#c45a25}
+.btn.call:hover{background-color:#963f15}
 .ctas{display:flex;flex-wrap:wrap;gap:10px}
 .scrollcue{position:absolute;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);font:600 11px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;opacity:calc(1 - var(--p,0) * 6);color:var(--muted)}
 .lite .scrollcue{display:none}
 .litenote{position:absolute;z-index:6;right:14px;top:88px;font:500 12px/1.3 var(--sans);color:var(--cream);display:none;background:rgba(20,12,7,.6);padding:6px 10px;border-radius:8px}
 .lite .litenote{display:block}
 .litenote button{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 0}
-.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(20px,5vw,48px)}
-section.s{padding:clamp(72px,11vw,140px) 0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px;padding:0 clamp(20px,5vw,48px)}
+section.s{padding:96px 0;padding:clamp(72px,11vw,140px) 0}
 .split{display:grid;gap:clamp(28px,5vw,72px);align-items:center}
 @media(min-width:880px){.split{grid-template-columns:1.15fr 1fr}.split.rev{grid-template-columns:1fr 1.15fr}.split.rev>figure{order:2}}
-h2.t{font:600 clamp(32px,4.4vw,54px)/1.06 var(--serif);margin:0 0 18px;letter-spacing:-.01em;text-wrap:balance}
+h2.t{font:400 clamp(32px,4.4vw,54px)/1.06 var(--serif);margin:0 0 18px;letter-spacing:-.01em;text-wrap:balance}
 .lead{font-size:clamp(17px,1.6vw,19px);color:#e4d8c2;margin:0 0 16px;max-width:34em}
 figure{margin:0}
 figure.ph{position:relative;border-radius:14px;overflow:hidden;background:#24180f;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
@@ -79,23 +78,22 @@ figcaption{position:absolute;left:12px;bottom:10px;font:600 11px/1 var(--sans);l
 .spec dd{margin:0;text-align:right;font:400 18px/1.45 var(--serif)}
 .light{background:var(--cream);color:var(--ink)}
 .light .lead{color:#4a3526}
-.light .eyebrow{color:#8a4d22}
 .menu{display:grid;gap:0 56px;margin-top:28px}
 @media(min-width:760px){.menu{grid-template-columns:1fr 1fr}}
 .item{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid #d8c6a6}
-.item span{font:600 19px/1.3 var(--serif)}
+.item span{font:400 19px/1.3 var(--serif)}
 .item small{display:block;font:400 14px/1.4 var(--sans);color:#5e4838;margin-top:3px}
 .item b{font:600 16px/1.3 var(--sans);white-space:nowrap}
 .note{font-size:13px;color:#6b5442;margin-top:14px}
 .walk{position:relative;border-radius:16px;overflow:hidden;min-height:360px;display:flex;align-items:flex-end;background:#1b120b url(img/roastery-wide-640.webp) center/cover}
 .walk::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,7,.15),rgba(20,12,7,.9))}
-.walk>div{position:relative;padding:clamp(22px,4vw,44px);max-width:660px}
+.walk>div{position:relative;padding:28px;padding:clamp(22px,4vw,44px);max-width:660px}
 .credit{font-size:12px;color:var(--muted);margin-top:12px}
 dialog{border:0;padding:0;width:min(1100px,96vw);height:min(760px,86vh);background:#140c07;border-radius:14px;color:var(--cream);overflow:hidden}
 dialog::backdrop{background:rgba(6,4,2,.82)}
 dialog iframe{border:0;width:100%;height:100%;display:block}
 dialog .x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:999px;border:1px solid rgba(243,234,216,.4);background:rgba(20,12,7,.75);color:#fff;font:600 20px/1 var(--sans);cursor:pointer}
-@media(prefers-reduced-motion:no-preference){dialog[open]{animation:pop .5s var(--spring)}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:pop .5s var(--ease-out-expo)}}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
 .hours{width:100%;border-collapse:collapse;margin-top:18px}
 .hours td{padding:14px 0;border-bottom:1px solid rgba(243,234,216,.18)}
@@ -114,7 +112,7 @@ footer{padding:36px 20px 110px;text-align:center;font-size:13px;color:#b3a184;bo
 /* Reveals: CSS scroll-driven where supported (off main thread), IntersectionObserver fallback, none for reduced motion. */
 @keyframes rv{from{opacity:0;transform:translate3d(0,32px,0)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
- html.io .rv{opacity:0;transform:translate3d(0,32px,0);transition:opacity .9s var(--ease),transform 1.1s var(--spring)}
+ html.io .rv{opacity:0;transform:translate3d(0,32px,0);transition:opacity .9s var(--ease),transform 1.1s var(--ease-out-expo)}
  html.io .rv.in{opacity:1;transform:none}
  @supports ((animation-timeline:view()) and (animation-range:0% 100%)){
   .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 5% entry 70%}
@@ -154,9 +152,9 @@ footer{padding:36px 20px 110px;text-align:center;font-size:13px;color:#b3a184;bo
  <div class="stage" id="stage">
   <picture><source media="(max-aspect-ratio: 1/1)" srcset="seq/m/f001.webp" width="540" height="960"><img src="seq/d/f001.webp" width="1152" height="648" alt="A kraft paper bag of Larch Hollow Fogbank Blend coffee on a wooden counter in a misty roastery, roasted beans spilled beside it (computer-generated demo image)" fetchpriority="high"></picture>
   <canvas id="seq" aria-hidden="true"></canvas>
-  <div class="beat b1"><p class="eyebrow">Bellingham, Washington</p><h1>Small-batch coffee, roasted in the fog.</h1><p>Fogbank Blend: dark chocolate, toasted hazelnut and a little marionberry. Roasted Tuesdays and Fridays.</p><div class="ctas"><a class="btn call" href="tel:+13605550100">Call (360) 555-0100</a><a class="btn" href="#menu">See the menu</a></div></div>
-  <div class="beat b2" aria-hidden="true"><p class="eyebrow">Roasted to order</p><h2>If it isn&rsquo;t fresh, it doesn&rsquo;t ship.</h2><p>Every bag is stamped with its roast day and sold within two weeks.</p></div>
-  <div class="beat b3" aria-hidden="true"><p class="eyebrow">Huila &amp; Sidama</p><h2>Two origins. One foggy morning.</h2><div class="ctas"><a class="btn call" href="tel:+13605550100" tabindex="-1">Call to order</a><a class="btn" href="#visit" tabindex="-1">Visit the roastery</a></div></div>
+  <div class="beat b1"><h1>Small-batch coffee, roasted in the fog.</h1><p>Fogbank Blend: dark chocolate, toasted hazelnut and a little marionberry. Roasted Tuesdays and Fridays in Bellingham, Washington.</p><div class="ctas"><a class="btn call" href="tel:+13605550100">Call (360) 555-0100</a><a class="btn" href="#menu">See the menu</a></div></div>
+  <div class="beat b2" aria-hidden="true"><h2>If it isn&rsquo;t fresh, it doesn&rsquo;t ship.</h2><p>Every bag is stamped with its roast day and sold within two weeks.</p></div>
+  <div class="beat b3" aria-hidden="true"><h2>Two origins. One foggy morning.</h2><p>Huila, Colombia meets Sidama, Ethiopia in every bag of Fogbank.</p><div class="ctas"><a class="btn call" href="tel:+13605550100" tabindex="-1">Call to order</a><a class="btn" href="#visit" tabindex="-1">Visit the roastery</a></div></div>
   <div class="scrollcue" aria-hidden="true">Scroll</div>
   <div class="litenote">Light version. <button type="button" id="full">Play the scroll film</button></div>
  </div>
@@ -164,12 +162,12 @@ footer{padding:36px 20px 110px;text-align:center;font-size:13px;color:#b3a184;bo
 
 <section class="s" id="roastery"><div class="wrap split">
  <figure class="ph rv"><img src="img/roastery-wide-1024.webp" srcset="img/roastery-wide-640.webp 640w, img/roastery-wide-1024.webp 1024w" sizes="(min-width:880px) 55vw, 100vw" width="1024" height="576" loading="lazy" decoding="async" alt="Vintage drum roaster pouring fresh beans into a cooling tray by a misty window (computer-generated demo image)"><figcaption>Demo imagery</figcaption></figure>
- <div class="rv"><p class="eyebrow">The roastery</p><h2 class="t">A drum roaster, a big window and a lot of Whatcom County fog.</h2><p class="lead">We roast twelve kilos at a time, by ear and by smell, then rest every batch before it goes on the shelf.</p><p class="lead">Stop by on a roast day and you&rsquo;ll smell it from the parking lot.</p></div>
+ <div class="rv"><h2 class="t">A drum roaster, a big window and a lot of Whatcom County fog.</h2><p class="lead">We roast twelve kilos at a time, by ear and by smell, then rest every batch before it goes on the shelf.</p><p class="lead">Stop by on a roast day and you&rsquo;ll smell it from the parking lot.</p></div>
 </div></section>
 
 <section class="s" id="bag" style="padding-top:0"><div class="wrap split rev">
  <figure class="ph rv" style="--ar:4/3"><img src="img/beans-macro-1024.webp" srcset="img/beans-macro-640.webp 640w, img/beans-macro-1024.webp 1024w" sizes="(min-width:880px) 50vw, 100vw" width="1024" height="768" loading="lazy" decoding="async" alt="Freshly roasted coffee beans tumbling from a metal scoop (computer-generated demo image)"><figcaption>Demo imagery</figcaption></figure>
- <div class="rv"><p class="eyebrow">House coffee</p><h2 class="t">Fogbank Blend</h2><p class="lead">Our everyday cup. Sweet enough for a black drip, sturdy enough for a latte.</p>
+ <div class="rv"><h2 class="t">Fogbank Blend</h2><p class="lead">Our everyday cup. Sweet enough for a black drip, sturdy enough for a latte.</p>
  <dl class="spec">
   <div><dt>Roast</dt><dd>Medium-dark</dd></div>
   <div><dt>Origin</dt><dd>Huila, Colombia &amp; Sidama, Ethiopia</dd></div>
@@ -179,7 +177,7 @@ footer{padding:36px 20px 110px;text-align:center;font-size:13px;color:#b3a184;bo
 </div></section>
 
 <section class="s light" id="menu"><div class="wrap">
- <div class="split"><div class="rv"><p class="eyebrow">Menu</p><h2 class="t">Coffee bar</h2><p class="lead">Pour-over by the cup, espresso drinks, and a cardamom bun that sells out by ten.</p></div>
+ <div class="split"><div class="rv"><h2 class="t">Coffee bar</h2><p class="lead">Pour-over by the cup, espresso drinks, and a cardamom bun that sells out by ten.</p></div>
  <figure class="ph rv" style="--ar:4/3"><img src="img/pourover-1024.webp" srcset="img/pourover-640.webp 640w, img/pourover-1024.webp 1024w" sizes="(min-width:880px) 45vw, 100vw" width="1024" height="768" loading="lazy" decoding="async" alt="Pour-over coffee brewing into a glass carafe on a wooden counter (computer-generated demo image)"><figcaption>Demo imagery</figcaption></figure></div>
  <div class="menu">
   <div class="item"><span>Fogbank drip<small>House blend, 12 oz</small></span><b>$3.25</b></div>
@@ -192,15 +190,15 @@ footer{padding:36px 20px 110px;text-align:center;font-size:13px;color:#b3a184;bo
 </div></section>
 
 <section class="s" id="look"><div class="wrap">
- <div class="walk rv"><div><p class="eyebrow">Look around</p><h2 class="t">Step inside in 3D</h2><p class="lead">A real client site gets a walk-around 3D scan of the shop, captured on an iPhone during a short visit. This demo uses a licensed sample scan.</p><button class="btn call" type="button" id="openwalk">Open the 3D scan</button><p class="credit">Loads only when you tap (about 3.6 MB). Sample scan: &ldquo;Houseplant&rdquo; by Marcel Padilla, CC BY 4.0.</p></div></div>
+ <div class="walk rv"><div><h2 class="t">Step inside in 3D</h2><p class="lead">A real client site gets a walk-around 3D scan of the shop, captured on an iPhone during a short visit. This demo uses a licensed sample scan.</p><button class="btn call" type="button" id="openwalk">Open the 3D scan</button><p class="credit">Loads only when you tap (about 3.6 MB). Sample scan: &ldquo;Houseplant&rdquo; by Marcel Padilla, CC BY 4.0.</p></div></div>
 </div></section>
 <dialog id="walk" aria-label="3D scan viewer"><button class="x" type="button" id="closewalk" aria-label="Close 3D viewer">&times;</button></dialog>
 
 <section class="s" id="visit" style="background:var(--bg2)"><div class="wrap cols">
- <div><p class="eyebrow">Visit</p><h2 class="t">123 Example Street, Bellingham</h2><p class="lead"><a href="tel:+13605550100">(360) 555-0100</a></p><p class="small">Fictional address and phone. Numbers 555-0100 to 555-0199 are reserved for fiction.</p>
+ <div><h2 class="t">123 Example Street, Bellingham</h2><p class="lead"><a href="tel:+13605550100">(360) 555-0100</a></p><p class="small">Fictional address and phone. Numbers 555-0100 to 555-0199 are reserved for fiction.</p>
  <table class="hours" aria-label="Hours"><tr><td>Monday to Friday</td><td>6:30 am to 4:00 pm</td></tr><tr><td>Saturday and Sunday</td><td>7:30 am to 3:00 pm</td></tr></table><p class="small">Placeholder hours.</p></div>
- <div><p class="eyebrow">About this demo</p><p class="lead">AnswerPinned built this page to show a photoreal, scroll-driven website for a local business that stays fast on a phone. The hero film loads only once you start scrolling. Data savers, older phones and reduced-motion settings get a still picture. Search engines are told not to index it.</p>
- <ul class="credits"><li>Bag, beans and hero film: rendered in Blender (Cycles) by AnswerPinned. Wood (wood_table_worn) and lighting (comfy_cafe) from Poly Haven, kraft paper (Paper004) from ambientCG, all CC0.</li><li>Roastery, pour-over and bean photos, and the film's background: AI-generated demo imagery (Grok Imagine).</li><li>3D scan: &ldquo;Houseplant&rdquo; by <a href="https://github.com/marcelpadilla/splats">Marcel Padilla</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Viewer: <a href="https://github.com/antimatter15/splat">antimatter15/splat</a> (MIT).</li><li>Type: Fraunces (SIL Open Font License 1.1). <a href="LICENSES.md">All asset licenses</a></li></ul></div>
+ <div><p class="lead">AnswerPinned built this page to show a photoreal, scroll-driven website for a local business that stays fast on a phone. The hero film loads only once you start scrolling. Data savers, older phones and reduced-motion settings get a still picture. Search engines are told not to index it.</p>
+ <ul class="credits"><li>Bag, beans and hero film: rendered in Blender (Cycles) by AnswerPinned. Wood (wood_table_worn) and lighting (comfy_cafe) from Poly Haven, kraft paper (Paper004) from ambientCG, all CC0.</li><li>Roastery, pour-over and bean photos, and the film's background: AI-generated demo imagery (Grok Imagine).</li><li>3D scan: &ldquo;Houseplant&rdquo; by <a href="https://github.com/marcelpadilla/splats">Marcel Padilla</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Viewer: <a href="https://github.com/antimatter15/splat">antimatter15/splat</a> (MIT).</li><li>Type: Young Serif; label set in Fraunces and Inter (all SIL Open Font License 1.1). <a href="LICENSES.md">All asset licenses</a></li></ul></div>
 </div></section>
 </main>
 <footer>Fictional demo by AnswerPinned, a Veleven Tech company. Larch Hollow Coffee Roasters does not exist.</footer>
