@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /portal/
 Disallow: /demo/
+Disallow: /assets/demo/
 
 Sitemap: https://answerpinned.com/sitemap.xml
