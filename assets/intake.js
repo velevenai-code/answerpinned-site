@@ -1,4 +1,4 @@
-/* AnswerPinned intake form. Saves the client record + files to the intake endpoint, then sends the client to Stripe. */
+/* AnswerPinned intake form. Saves the client record to Supabase and, when configured, to the Apps Script endpoint (Drive/Sheets), then sends the client to Stripe. */
 (function () {
   "use strict";
   var CFG = window.AP_INTAKE || {};
@@ -216,39 +216,74 @@
 
   /* ---------- transport ---------- */
   function clip(s, n) { return String(s == null ? "" : s).slice(0, n); }
+  var AS_CREATE_MS = 20000, AS_FILE_MS = 15000, AS_FINISH_MS = 12000, SB_MS = 12000, AFTER_CREATE_MS = 20000;
+  function hasEndpoint() { return !!(CFG.endpoint); }
+  function hasSupabase() { return !!(CFG.supabase && CFG.supabase.url); }
+
+  // Wait up to ms, but do not abort the underlying request so a slow backend can still finish.
+  function timeoutOf(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var t = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error((label || "request") + " timed out"));
+      }, ms);
+      promise.then(function (v) {
+        if (settled) return;
+        settled = true; clearTimeout(t); resolve(v);
+      }, function (e) {
+        if (settled) return;
+        settled = true; clearTimeout(t); reject(e);
+      });
+    });
+  }
+  function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  function postEndpoint(payload, ms) {
+    return fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) return j; var err = new Error((j && j.error) || "server error"); err.fatal = !!(j && j.fatal); err.body = j; throw err; });
+  }
+  // Retry only after a response we can see. Do not retry a timed-out create: that would risk a second Drive/Sheet record.
+  async function postEndpointRetry(payload, tries, ms, allowTimeoutRetry) {
+    var last;
+    for (var i = 0; i < tries; i++) {
+      try { return await timeoutOf(postEndpoint(payload, ms), ms, payload.action || "endpoint"); }
+      catch (e) {
+        last = e;
+        if (e && e.fatal) break;
+        var timedOut = e && /timed out/.test(String(e.message || e));
+        if (timedOut && !allowTimeoutRetry) break;
+        if (i < tries - 1) await delay(800 * (i + 1));
+      }
+    }
+    throw last;
+  }
+
   function sbInsert(row) {
     var S = CFG.supabase;
     return fetch(S.url + "/functions/v1/intake-submit", { method: "POST", headers: { apikey: S.key, Authorization: "Bearer " + S.key, "Content-Type": "application/json" }, body: JSON.stringify(row) })
       .then(function (r) {
         if (r.status === 429) return { ok: false, fatal: true, error: "Please wait a bit and try again, or email hello@answerpinned.com." };
+        // 409 duplicate_ref means this Client ID is already in intake_submissions.
+        if (r.status === 409) return { ok: true, id: row.ref, duplicate: true };
         if (r.ok) return r.json().then(function (j) { return { ok: true, id: j && j.ref }; });
         return r.text().then(function (t) { return { ok: false, error: "save failed (" + r.status + ")", fatal: r.status >= 400 && r.status < 500, detail: t }; });
       });
   }
-  function post(payload) {
-    if (CFG.supabase && CFG.supabase.url) {
-      if (payload.action === "create") {
-        var rec = payload.record, ref = payload.ref;
-        return sbInsert({ ref: ref, kind: "signup", plan: clip(rec.plan, 40), business_name: clip(rec.business_name, 160), contact_name: clip(rec.contact_name, 120),
-          email: clip(rec.email, 254), phone: clip(rec.contact_phone, 40), payload: { record: rec, client_ts: payload.client_ts, fill_ms: payload.fill_ms, page: location.href.split("?")[0] },
-          agreement: payload.agreement, hp: payload.hp || null, user_agent: clip(payload.ua, 400) })
-          .then(function (r) { if (r.ok) { r.id = r.id || ref; r.token = null; } return r; });
-      }
-      // Files are not uploaded to Supabase yet; the page asks the client to email photos instead.
-      return Promise.resolve({ ok: payload.action === "finish", fatal: true, error: "file upload not enabled" });
-    }
-    return fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" })
-      .then(function (r) { return r.json(); });
+  function saveSupabase(id, rec, agreement, meta) {
+    return timeoutOf(sbInsert({
+      ref: id, kind: "signup", plan: clip(rec.plan, 40), business_name: clip(rec.business_name, 160), contact_name: clip(rec.contact_name, 120),
+      email: clip(rec.email, 254), phone: clip(rec.contact_phone, 40),
+      payload: { record: rec, client_ts: meta.client_ts, fill_ms: meta.fill_ms, page: meta.page },
+      agreement: agreement, hp: meta.hp || null, user_agent: clip(meta.ua, 400)
+    }).then(function (r) {
+      if (r && r.ok) { r.id = r.id || id; return r; }
+      var err = new Error((r && r.error) || "supabase error"); err.fatal = !!(r && r.fatal); throw err;
+    }), SB_MS, "supabase");
   }
-  async function postRetry(payload, tries) {
-    var last;
-    for (var i = 0; i < tries; i++) {
-      try { var r = await post(payload); if (r && r.ok) return r; last = new Error((r && r.error) || "server error"); if (r && r.fatal) break; }
-      catch (e) { last = e; }
-      await new Promise(function (res) { setTimeout(res, 800 * (i + 1)); });
-    }
-    throw last;
-  }
+
   function blobToB64(blob) {
     return new Promise(function (res, rej) {
       var fr = new FileReader();
@@ -283,6 +318,34 @@
   }
   function newRef() { return "AP-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); }
 
+  function escapeHtml(s) { return String(s).replace(/[<>&]/g, ""); }
+  function emailFallbackHref(data, acc, ref) {
+    var lines = ["AnswerPinned signup " + ref, "Plan: " + data.plan_name, "Name: " + data.contact_name, "Email: " + data.email, "Mobile: " + data.contact_phone,
+      "Business: " + data.business_name, "Category: " + data.category, "Business phone: " + data.business_phone, "Website: " + (data.website || "(none)"),
+      "Address (private, hidden from customers): " + [data.address.street, data.address.city, data.address.state, data.address.zip].join(", "),
+      "Service area: " + data.service_area_cities.join(", "),
+      "Hours: " + data.hours.map(function (h) { return h.day.slice(0, 3) + " " + (h.closed ? "closed" : h.open + "-" + h.close); }).join("; "),
+      "Services: " + data.services.replace(/\n+/g, "; "),
+      "Agreement " + acc.version + " accepted at " + acc.accepted_at + ": " + AGREE_TEXT,
+      "", "(Please attach your logo and 10 to 20 real photos: exterior, interior, team, products, jobs.)"];
+    if (data.plan === "website") lines.splice(2, 0, "Website option: " + (data.website_build || "(not chosen)"), "Pricing: confirmed on intake. No card payment on this form.");
+    return "mailto:hello@answerpinned.com?subject=" + encodeURIComponent("AnswerPinned signup " + ref + " - " + data.business_name) + "&body=" + encodeURIComponent(lines.join("\n"));
+  }
+  function showEmailFallback(data, acc, ref) {
+    var href = emailFallbackHref(data, acc, ref);
+    if (data.plan === "website") {
+      say("Request ready. We confirm the website price on intake before any deposit. This form does not take payment.");
+      $("after").innerHTML = '<div class="notice">We couldn\'t save your details online just now. Please email your details and photos. We confirm the price before any deposit.</div>' +
+        '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">Email this website request</a></p>';
+    } else {
+      say("Step 1: send the email below so we have your details. Step 2: continue to secure checkout.");
+      $("after").innerHTML = '<div class="notice">We couldn\'t save your details online just now. Please send your details and photos by email, then pay.</div>' +
+        '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">1. Open the email with my details</a></p>' +
+        '<p><a class="btn line" id="pay-btn" href="' + checkoutUrl(data.plan, data.email, ref).replace(/&/g, "&amp;") + '" rel="noopener">2. Continue to secure checkout</a></p>';
+    }
+    window.location.href = href;
+  }
+
   /* ---------- submit ---------- */
   var busy = false;
   form.addEventListener("submit", async function (e) {
@@ -304,77 +367,103 @@
 
     busy = true; submit.disabled = true; $("after").innerHTML = "";
 
-    // Fallback until the intake endpoint is configured: pre-filled email (text only), then checkout for paid plans.
-    if (!CFG.endpoint && !(CFG.supabase && CFG.supabase.url)) {
-      var ref = newRef();
-      var lines = ["AnswerPinned signup " + ref, "Plan: " + data.plan_name, "Name: " + data.contact_name, "Email: " + data.email, "Mobile: " + data.contact_phone,
-        "Business: " + data.business_name, "Category: " + data.category, "Business phone: " + data.business_phone, "Website: " + (data.website || "(none)"),
-        "Address (private, hidden from customers): " + [data.address.street, data.address.city, data.address.state, data.address.zip].join(", "),
-        "Service area: " + data.service_area_cities.join(", "),
-        "Hours: " + data.hours.map(function (h) { return h.day.slice(0, 3) + " " + (h.closed ? "closed" : h.open + "-" + h.close); }).join("; "),
-        "Services: " + data.services.replace(/\n+/g, "; "),
-        "Agreement " + acc.version + " accepted at " + acc.accepted_at + ": " + AGREE_TEXT,
-        "", "(Please attach your logo and 10 to 20 real photos: exterior, interior, team, products, jobs.)"];
-      if (data.plan === "website") lines.splice(2, 0, "Website option: " + (data.website_build || "(not chosen)"), "Pricing: confirmed on intake. No card payment on this form.");
-      var href = "mailto:hello@answerpinned.com?subject=" + encodeURIComponent("AnswerPinned signup " + ref + " - " + data.business_name) + "&body=" + encodeURIComponent(lines.join("\n"));
-      if (data.plan === "website") {
-        say("Request ready. We confirm the website price on intake before any deposit. This form does not take payment.");
-        $("after").innerHTML = '<div class="notice">Our online file upload is being switched on. For now, email your details and photos. We confirm the price before any deposit.</div>' +
-          '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">Email this website request</a></p>';
-      } else {
-        say("Step 1: send the email below so we have your details. Step 2: continue to secure checkout.");
-        $("after").innerHTML = '<div class="notice">Our online file upload is being switched on. For now, send your details and photos by email, then pay.</div>' +
-          '<p><a class="btn solid" id="mail-btn" href="' + href.replace(/&/g, "&amp;") + '">1. Open the email with my details</a></p>' +
-          '<p><a class="btn line" id="pay-btn" href="' + checkoutUrl(data.plan, data.email, ref).replace(/&/g, "&amp;") + '" rel="noopener">2. Continue to secure checkout</a></p>';
-      }
-      window.location.href = href;
+    var endpointOn = hasEndpoint(), supabaseOn = hasSupabase();
+    if (!endpointOn && !supabaseOn) {
+      showEmailFallback(data, acc, newRef());
       busy = false; submit.disabled = false; return;
     }
 
+    var meta = { client_ts: openedAt, fill_ms: Date.now() - openedAt, hp: form.elements.company_website.value, ua: navigator.userAgent, page: location.href.split("?")[0] };
+    var asOk = false, sbOk = false, id = null, token = null, failed = [];
+
     try {
       say("Saving your details…"); setProgress(0.05);
-      var created = await postRetry({ action: "create", ref: newRef(), record: data, agreement: acc, client_ts: openedAt, fill_ms: Date.now() - openedAt, hp: form.elements.company_website.value, ua: navigator.userAgent }, 3);
-      var id = created.id, token = created.token;
-      var queue = [], sbMode = !!(CFG.supabase && CFG.supabase.url);
-      if (sbMode && (logo || photos.length)) { try { sessionStorage.setItem("ap_photos_pending", "1"); } catch (x) {} }
-      if (!sbMode && logo) queue.push({ cat: "logo", name: logo.name, blob: logo.blob });
-      if (!sbMode) photos.forEach(function (p) { queue.push({ cat: p.cat, name: p.name, blob: p.blob }); });
-      var failed = [], pn = 0;
-      for (var i = 0; i < queue.length; i++) {
-        var it = queue[i];
-        if (it.cat !== "logo") pn++;
-        say("Uploading " + (it.cat === "logo" ? "your logo" : "photo " + pn + " of " + photos.length) + "…");
+
+      // Apps Script issues the Sheet Client ID. Reuse that as the Supabase ref and Stripe client_reference_id (no Code.gs change).
+      if (endpointOn) {
         try {
-          var b64 = await blobToB64(it.blob);
-          await postRetry({ action: "file", id: id, token: token, category: it.cat, filename: it.name.replace(/\.[^.]+$/, "") + "." + extFor(it.blob), mime: it.blob.type, data: b64 }, 3);
-        } catch (err) { failed.push(it.name); }
-        setProgress(0.1 + 0.85 * ((i + 1) / queue.length));
+          var created = await postEndpointRetry({ action: "create", ref: newRef(), record: data, agreement: acc, client_ts: meta.client_ts, fill_ms: meta.fill_ms, hp: meta.hp, ua: meta.ua }, 1, AS_CREATE_MS, false);
+          if (created && created.ok && created.id && created.id !== "AP-OK") {
+            asOk = true; id = created.id; token = created.token || null;
+          }
+        } catch (err) { asOk = false; }
       }
-      try { await postRetry({ action: "finish", id: id, token: token, files_attempted: queue.length, files_failed: failed }, 2); } catch (x) {}
+      if (!id) id = newRef();
+
+      var started = Date.now();
+      var sbPromise = supabaseOn
+        ? saveSupabase(id, data, acc, meta).then(function (r) { sbOk = !!(r && r.ok); return r; }, function () { sbOk = false; return { ok: false }; })
+        : Promise.resolve({ ok: false, skipped: true });
+
+      if (asOk && token) {
+        var queue = [];
+        if (logo) queue.push({ cat: "logo", name: logo.name, blob: logo.blob });
+        photos.forEach(function (p) { queue.push({ cat: p.cat, name: p.name, blob: p.blob }); });
+        var pn = 0;
+        for (var i = 0; i < queue.length; i++) {
+          if (Date.now() - started > AFTER_CREATE_MS) {
+            for (var j = i; j < queue.length; j++) failed.push(queue[j].name);
+            break;
+          }
+          var it = queue[i];
+          if (it.cat !== "logo") pn++;
+          say("Uploading " + (it.cat === "logo" ? "your logo" : "photo " + pn + " of " + photos.length) + "…");
+          try {
+            var b64 = await blobToB64(it.blob);
+            var remain = Math.max(4000, AFTER_CREATE_MS - (Date.now() - started));
+            await postEndpointRetry({ action: "file", id: id, token: token, category: it.cat, filename: it.name.replace(/\.[^.]+$/, "") + "." + extFor(it.blob), mime: it.blob.type, data: b64 }, 2, Math.min(AS_FILE_MS, remain), true);
+          } catch (err) { failed.push(it.name); }
+          setProgress(0.15 + 0.7 * ((i + 1) / queue.length));
+        }
+        try {
+          var remainF = Math.max(4000, AFTER_CREATE_MS - (Date.now() - started));
+          await postEndpointRetry({ action: "finish", id: id, token: token, files_attempted: queue.length, files_failed: failed }, 1, Math.min(AS_FINISH_MS, remainF), false);
+        } catch (x) {}
+      }
+
+      try { await timeoutOf(sbPromise, Math.max(2000, SB_MS - (Date.now() - started)), "supabase"); } catch (x) {}
       setProgress(1);
+
+      if (!asOk && !sbOk) {
+        showEmailFallback(data, acc, id);
+        busy = false; submit.disabled = false; return;
+      }
+
+      var needEmailPhotos = (logo || photos.length) && (!endpointOn || !asOk || failed.length);
+      if (needEmailPhotos) { try { sessionStorage.setItem("ap_photos_pending", "1"); } catch (x) {} }
+
       if (data.plan === "website") {
-        say("Request saved (reference " + id + "). We confirm the website price on intake. There is no online payment for websites yet." + (sbMode && (logo || photos.length) ? " Please email your logo and photos to hello@answerpinned.com with your reference." : ""));
-        $("after").innerHTML = '<div class="notice">Reference <strong>' + id + '</strong>. We will email you to confirm the price before any deposit.</div>';
+        say("Request saved (reference " + id + "). We confirm the website price on intake. There is no online payment for websites yet." + (needEmailPhotos ? " Please email your logo and photos to hello@answerpinned.com with your reference." : ""));
+        $("after").innerHTML = '<div class="notice">Reference <strong>' + escapeHtml(id) + '</strong>. We will email you to confirm the price before any deposit.</div>';
         busy = false; gate(); return;
       }
+
       var go = checkoutUrl(data.plan, data.email, id);
       try { sessionStorage.setItem("ap_client_ref", id); } catch (x) {}
       if (failed.length) {
         say("Your details are saved (reference " + id + "), but " + failed.length + " file" + (failed.length === 1 ? "" : "s") + " didn't upload.", true);
-        $("after").innerHTML = '<div class="notice">Please email these to <a href="mailto:hello@answerpinned.com?subject=' + encodeURIComponent("Photos for " + id) + '">hello@answerpinned.com</a> with reference <strong>' + id + '</strong>: ' + failed.map(function (n) { return n.replace(/[<>&]/g, ""); }).join(", ") + '.</div><p><a class="btn solid" href="' + go.replace(/&/g, "&amp;") + '">Continue to secure checkout</a></p>';
+        $("after").innerHTML = '<div class="notice">Please email these to <a href="mailto:hello@answerpinned.com?subject=' + encodeURIComponent("Photos for " + id) + '">hello@answerpinned.com</a> with reference <strong>' + escapeHtml(id) + '</strong>: ' + failed.map(function (n) { return escapeHtml(n); }).join(", ") + '.</div><p><a class="btn solid" href="' + go.replace(/&/g, "&amp;") + '">Continue to secure checkout</a></p>';
         busy = false; return;
       }
-      if (sbMode && (logo || photos.length)) {
+      if (needEmailPhotos) {
         var mail = "mailto:hello@answerpinned.com?subject=" + encodeURIComponent("Photos for " + id + " - " + data.business_name);
         say("Your details are saved (reference " + id + "). Please email your logo and photos, then continue to checkout.");
-        $("after").innerHTML = '<p><a class="btn line" href="' + mail + '">1. Email my photos (reference ' + id + ')</a></p><p><a class="btn solid" href="' + go.replace(/&/g, "&amp;") + '">2. Continue to secure checkout</a></p>';
+        $("after").innerHTML = '<p><a class="btn line" href="' + mail.replace(/&/g, "&amp;") + '">1. Email my photos (reference ' + escapeHtml(id) + ')</a></p><p><a class="btn solid" href="' + go.replace(/&/g, "&amp;") + '">2. Continue to secure checkout</a></p>';
         busy = false; return;
       }
       say("All saved. Taking you to secure checkout…");
       window.location.href = go;
     } catch (err) {
-      say("We couldn't save your details just now, so we haven't sent you to checkout. Please try again, or email hello@answerpinned.com.", true);
-      busy = false; gate();
+      if (asOk || sbOk) {
+        say("Your details are saved (reference " + id + "), but something went wrong at the last step. You can continue to checkout, or email hello@answerpinned.com.", true);
+        if (data.plan !== "website" && id) {
+          $("after").innerHTML = '<p><a class="btn solid" href="' + checkoutUrl(data.plan, data.email, id).replace(/&/g, "&amp;") + '">Continue to secure checkout</a></p>';
+        }
+        busy = false; gate();
+        return;
+      }
+      showEmailFallback(data, acc, id || newRef());
+      busy = false; submit.disabled = false;
     }
   });
 })();
