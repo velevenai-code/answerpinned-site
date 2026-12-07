@@ -218,8 +218,12 @@
   function clip(s, n) { return String(s == null ? "" : s).slice(0, n); }
   function sbInsert(row) {
     var S = CFG.supabase;
-    return fetch(S.url + "/rest/v1/" + S.table, { method: "POST", headers: { apikey: S.key, Authorization: "Bearer " + S.key, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) })
-      .then(function (r) { if (r.ok) return { ok: true }; return r.text().then(function (t) { return { ok: false, error: "save failed (" + r.status + ")", fatal: r.status >= 400 && r.status < 500, detail: t }; }); });
+    return fetch(S.url + "/functions/v1/intake-submit", { method: "POST", headers: { apikey: S.key, Authorization: "Bearer " + S.key, "Content-Type": "application/json" }, body: JSON.stringify(row) })
+      .then(function (r) {
+        if (r.status === 429) return { ok: false, fatal: true, error: "Please wait a bit and try again, or email hello@answerpinned.com." };
+        if (r.ok) return r.json().then(function (j) { return { ok: true, id: j && j.ref }; });
+        return r.text().then(function (t) { return { ok: false, error: "save failed (" + r.status + ")", fatal: r.status >= 400 && r.status < 500, detail: t }; });
+      });
   }
   function post(payload) {
     if (CFG.supabase && CFG.supabase.url) {
@@ -228,7 +232,7 @@
         return sbInsert({ ref: ref, kind: "signup", plan: clip(rec.plan, 40), business_name: clip(rec.business_name, 160), contact_name: clip(rec.contact_name, 120),
           email: clip(rec.email, 254), phone: clip(rec.contact_phone, 40), payload: { record: rec, client_ts: payload.client_ts, fill_ms: payload.fill_ms, page: location.href.split("?")[0] },
           agreement: payload.agreement, hp: payload.hp || null, user_agent: clip(payload.ua, 400) })
-          .then(function (r) { if (r.ok) { r.id = ref; r.token = null; } return r; });
+          .then(function (r) { if (r.ok) { r.id = r.id || ref; r.token = null; } return r; });
       }
       // Files are not uploaded to Supabase yet; the page asks the client to email photos instead.
       return Promise.resolve({ ok: payload.action === "finish", fatal: true, error: "file upload not enabled" });
