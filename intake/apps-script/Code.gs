@@ -92,7 +92,7 @@ function create_(b) {
   if (a.accepted !== true || a.version !== AGREEMENT_VERSION) return { ok: false, fatal: true, error: 'Agreement not accepted.' };
   if (!str_(r.email) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(str_(r.email))) return { ok: false, fatal: true, error: 'A valid email is required.' };
   if (!str_(r.business_name)) return { ok: false, fatal: true, error: 'Business name is required.' };
-  if (['fix', 'shop', 'growing', 'website'].indexOf(r.plan) < 0) return { ok: false, fatal: true, error: 'Unknown plan.' };
+  if (['fix', 'shop', 'growing', 'website', 'bundle', 'bundlecare'].indexOf(r.plan) < 0) return { ok: false, fatal: true, error: 'Unknown plan.' };
   brake_();
 
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -106,7 +106,7 @@ function create_(b) {
     if (r.plan === 'website' && str_(r.website_build, 80)) planName = (planName + ' — ' + str_(r.website_build, 80)).slice(0, 160);
     var record = {
       client_id: id, created_at: now.toISOString(), plan: r.plan, plan_name: planName,
-      website_build: r.plan === 'website' ? str_(r.website_build, 80) : '',
+      website_build: (r.plan === 'website' || r.plan === 'bundle') ? str_(r.website_build, 80) : '',
       contact: { name: str_(r.contact_name, 120), email: str_(r.email, 200), phone: str_(r.contact_phone, 40) },
       business: {
         name: str_(r.business_name, 200), category: str_(r.category, 120), phone: str_(r.business_phone, 40), website: str_(r.website, 300),

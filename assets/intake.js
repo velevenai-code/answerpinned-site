@@ -7,10 +7,15 @@
   var STRIPE = {
     fix: { url: "https://buy.stripe.com/fZu8wR0us42HctC7mNfMA00", name: "Google Listing Fix ($260 one time)" },
     shop: { url: "https://buy.stripe.com/fZu9AV2CAeHl8dm8qRfMA01", name: "Keep Pinned ($99/month)" },
-    growing: { url: "https://buy.stripe.com/9B65kF0usar51OY5eFfMA02", name: "Keep Pinned Plus ($249/month)" }
+    growing: { url: "https://buy.stripe.com/9B65kF0usar51OY5eFfMA02", name: "Keep Pinned Plus ($249/month)" },
+    // Starter Bundle links are INACTIVE in Stripe and gated by AP_INTAKE.bundleOpen (false until the trade name is issued).
+    bundle: { url: "https://buy.stripe.com/dRm28ta52czd65eePffMA04", name: "Starter Bundle ($499 one time)" },
+    bundlecare: { url: "https://buy.stripe.com/6oU9AV6SQ1Uzalu22tfMA05", name: "Starter Bundle upkeep ($49/month for 12 months, then $118/month)" }
   };
+  var BUNDLE_OPEN = CFG.bundleOpen === true;
   var WEBSITE = { name: "Website build (price confirmed on intake)" };
   var PLAN_ALIASES = { fix: "fix", "260": "fix", shop: "shop", small: "shop", "99": "shop", growing: "growing", "249": "growing", website: "website", build: "website" };
+  if (BUNDLE_OPEN) { PLAN_ALIASES.bundle = "bundle"; PLAN_ALIASES["499"] = "bundle"; PLAN_ALIASES.bundlecare = "bundlecare"; PLAN_ALIASES["118"] = "bundlecare"; }
   var BUILD_ALIASES = { starter: "Starter, quoted at $850", starter3da: "Starter with 3D accent add-on, quoted at $1,100", standard: "Standard, quoted at $1,650", standard3da: "Standard with 3D accent add-on, quoted at $1,900", accent: "Standard with 3D accent add-on, quoted at $1,900", standard3d: "Standard with 3D hero add-on, quoted at $2,350", hero: "Standard with 3D hero add-on, quoted at $2,350", "3d-hero": "Standard with 3D hero add-on, quoted at $2,350", "3d": "Interactive 3D Website, quoted at $2,950", interactive: "Interactive 3D Website, quoted at $2,950", interactive3d: "Interactive 3D Website, quoted at $2,950", care: "Site Care, $29/month", unsure: "Not sure yet" };
   var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var CATS = [["exterior", "Exterior"], ["interior", "Interior"], ["team", "Team"], ["products", "Products"], ["jobs", "Jobs and projects"]];
@@ -19,6 +24,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var form = $("intake");
   if (!form) return;
+  if (BUNDLE_OPEN) { ["plan-bundle", "plan-bundlecare"].forEach(function (id) { var el = $(id); if (el) el.hidden = false; }); }
   var openedAt = Date.now();
   var cities = [];
   var photos = []; // {cat, name, blob, url, id}
@@ -181,15 +187,19 @@
 
   /* ---------- agreement gate ---------- */
   var agree = $("agree"), submit = $("submit");
-  var renew = $("renew"), SUBS = { shop: "$99", growing: "$249" };
+  var renew = $("renew"), SUBS = { shop: "$99", growing: "$249", bundlecare: "$118" };
   function needsRenew() { return !!SUBS[selectedPlan()]; }
   function ok() { return agree.checked && (!needsRenew() || (renew && renew.checked)); }
   function gate() {
     var r = $("rosca"), sub = needsRenew();
     if (r) { r.hidden = !sub; if (sub) {
       var p = SUBS[selectedPlan()];
+      if (selectedPlan() === "bundlecare") {
+        $("rosca-text").innerHTML = "<strong>Monthly subscription.</strong> $49/month for your first 12 months, then it renews automatically at $118/month until you cancel. Any applicable taxes are shown at checkout. Cancel anytime online through the Stripe billing link in your receipt, or by emailing <a href=\"mailto:hello@answerpinned.com?subject=Cancel%20my%20subscription\">hello@answerpinned.com</a>. Billing ends at the end of the current billing period, with no refund for the remaining time. <a href=\"terms.html#starter-bundle\" target=\"_blank\" rel=\"noopener\">Starter Bundle terms</a>.";
+        $("renew-text").textContent = "I understand this plan is $49/month for 12 months and then renews automatically at $118/month until I cancel, and I know how to cancel."; }
+      else {
       $("rosca-text").innerHTML = "<strong>Monthly subscription.</strong> " + p + "/month, plus applicable WA sales tax, billed at checkout and then every month on the same date. It renews automatically until you cancel. Cancel anytime online through the Stripe billing link in your receipt, or by emailing <a href=\"mailto:hello@answerpinned.com?subject=Cancel%20my%20subscription\">hello@answerpinned.com</a>. Cancelling stops the next renewal and we confirm it by email. <a href=\"terms.html#cancel\" target=\"_blank\" rel=\"noopener\">How to cancel</a>.";
-      $("renew-text").textContent = "I understand this plan renews automatically every month at " + p + " plus applicable WA sales tax until I cancel, and I know how to cancel."; } }
+      $("renew-text").textContent = "I understand this plan renews automatically every month at " + p + " plus applicable WA sales tax until I cancel, and I know how to cancel."; } } }
     submit.disabled = !ok(); $("submit-hint").style.display = ok() ? "none" : "";
     $("submit-hint").textContent = agree.checked ? "Tick the renewal box to continue." : "Tick the agreement box to continue.";
   }
@@ -296,6 +306,7 @@
 
   function checkoutUrl(plan, email, ref) {
     var q = new URLSearchParams(); q.set("prefilled_email", email); q.set("client_reference_id", ref);
+    if (plan === "bundlecare") q.set("prefilled_promo_code", "STARTER49");
     return STRIPE[plan].url + "?" + q.toString();
   }
   function collect() {
@@ -311,6 +322,7 @@
       logo_expected: logo ? 1 : 0, photos_expected: photos.length
     };
     if (plan === "website" && $("website_build")) record.website_build = $("website_build").value;
+    if (plan === "bundle") record.website_build = "Starter one-page, included in the Starter Bundle ($499)";
     return record;
   }
   function acceptance() {

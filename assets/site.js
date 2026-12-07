@@ -93,3 +93,15 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch { msg.textContent = "Something went wrong. Please email hello@answerpinned.com instead."; msg.style.color = "#b02a2a"; }
   }));
 });
+
+// Starter Bundle CTA switch. While BUNDLE_OPEN is false the bundle buttons send people to the free audit.
+// When the trade name is issued and the Stripe bundle links are re-activated: set BUNDLE_OPEN = true here
+// AND bundleOpen: true in assets/intake-config.js (see the launch checklist in bundle-webhook-spec.md).
+(function () {
+  const BUNDLE_OPEN = false;
+  if (!BUNDLE_OPEN) return;
+  document.querySelectorAll("[data-bundle-cta]").forEach((a) => {
+    a.setAttribute("href", a.dataset.openHref || "signup.html?plan=bundle");
+    if (a.dataset.openLabel) a.textContent = a.dataset.openLabel;
+  });
+})();
