@@ -10,7 +10,7 @@
     growing: { url: "https://buy.stripe.com/9B65kF0usar51OY5eFfMA02", name: "Keep Pinned Plus ($249/month)" },
     // Stripe Payment Links. They are only used when window.AP_PAID_OPEN is true (flag in assets/site.js). Bundle links are INACTIVE in Stripe until launch.
     bundle: { url: "https://buy.stripe.com/dRm28ta52czd65eePffMA04", name: "Starter Bundle ($499 one time)" },
-    bundlecare: { url: "https://buy.stripe.com/6oU9AV6SQ1Uzalu22tfMA05", name: "Starter Bundle upkeep ($49/month for 12 months, then $118/month)" }
+    bundlecare: { url: "https://buy.stripe.com/6oU9AV6SQ1Uzalu22tfMA05?prefilled_promo_code=STARTER49", name: "Starter Bundle upkeep ($49/month for 12 months, then $118/month)" }
   };
   var PAID_OPEN = window.AP_PAID_OPEN === true;
   var WEBSITE = { name: "Website build (price confirmed on intake)" };
@@ -197,7 +197,7 @@
       var p = SUBS[selectedPlan()];
       if (selectedPlan() === "bundlecare") {
         $("rosca-text").innerHTML = "<strong>Monthly subscription.</strong> $49/month for your first 12 months, then it renews automatically at $118/month until you cancel. Any applicable taxes are shown at checkout. Cancel anytime online through the Stripe billing link in your receipt, or by emailing <a href=\"mailto:hello@answerpinned.com?subject=Cancel%20my%20subscription\">hello@answerpinned.com</a>. Billing ends at the end of the current billing period, with no refund for the remaining time. <a href=\"terms.html#starter-bundle\" target=\"_blank\" rel=\"noopener\">Starter Bundle terms</a>.";
-        $("renew-text").textContent = "Optional upkeep is $49/month for 12 months, then it renews automatically at $118/month until I cancel. I can cancel at any time during or after the 12 months; I am not locked in for 12 months. Cancel in the Stripe billing portal or by emailing hello@answerpinned.com."; }
+        $("renew-text").textContent = "Optional upkeep is $49/month for 12 months, then it renews automatically at $118/month until I cancel. I can cancel at any time during or after the 12 months; I am not locked in for 12 months. Cancel in the Stripe billing portal or by emailing hello@answerpinned.com. Cancellation takes effect at the end of the current monthly period; I won't get a partial-month refund."; }
       else {
       $("rosca-text").innerHTML = "<strong>Monthly subscription.</strong> " + p + "/month, plus applicable WA sales tax, billed at checkout and then every month on the same date. It renews automatically until you cancel. Cancel anytime online through the Stripe billing link in your receipt, or by emailing <a href=\"mailto:hello@answerpinned.com?subject=Cancel%20my%20subscription\">hello@answerpinned.com</a>. Cancelling stops the next renewal and we confirm it by email. <a href=\"terms.html#cancel\" target=\"_blank\" rel=\"noopener\">How to cancel</a>.";
       $("renew-text").textContent = "I understand this plan renews automatically every month at " + p + " plus applicable WA sales tax until I cancel, and I know how to cancel."; } } }
@@ -308,8 +308,7 @@
   function checkoutUrl(plan, email, ref) {
     if (!PAID_OPEN || !STRIPE[plan]) return location.origin + "/scan.html"; // never hand out a Stripe URL while paid plans are closed
     var q = new URLSearchParams(); q.set("prefilled_email", email); q.set("client_reference_id", ref);
-    if (plan === "bundlecare") q.set("prefilled_promo_code", "STARTER49");
-    return STRIPE[plan].url + "?" + q.toString();
+    return STRIPE[plan].url + (STRIPE[plan].url.indexOf("?") < 0 ? "?" : "&") + q.toString();
   }
   function collect() {
     var v = function (n) { return form.elements[n].value.trim(); };
