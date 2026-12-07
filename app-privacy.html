@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy | AnswerPinned</title><meta name="description" content="How AnswerPinned collects, uses, shares and deletes information on answerpinned.com and in the AnswerPinned app.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css"><link rel="icon" href="assets/favicon.svg">
+<meta name="theme-color" content="#FBF8F1">
+<link rel="preload" href="assets/fonts/playfair-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>footer{padding:28px 0}footer .legal{margin:0}footer .legal a{display:inline-block;padding:12px 6px;min-height:44px}.prose li{margin-bottom:8px}.prose a{padding:6px 0;display:inline-block}</style>
+</head><body><a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<span class="logo"><span class="pin" aria-hidden="true"></span><span>AnswerPinned</span></span>
+</div></header>
+<main id="main">
+<div class="page-head"><div class="wrap"><p class="eyebrow">Legal</p><h1>Privacy Policy</h1><p class="sub">Effective December 6, 2026. This policy covers answerpinned.com and the AnswerPinned iPhone app.</p></div></div>
+<section><div class="wrap prose">
+<p>AnswerPinned is operated by John Vukich, a sole proprietor doing business as AnswerPinned, who is responsible for the personal information described in this policy. This policy explains what we collect, why, who processes it for us, how long we keep it, and your choices. We do not sell or rent personal information, and we do not use it for advertising. The AnswerPinned iPhone app is offered on the United States App Store only.</p>
+<h2>What we collect on the website</h2><ul><li><strong>Scan and contact forms:</strong> business name, city, website, email, trade, and optionally phone number, hardship request and consent choice, plus the time you submitted.</li>
+<li><strong>Signup form:</strong> the contact, business, address, plan, photo, and agreement details described in "The signup form" below, including a Client ID we pass to Stripe so we can match your payment.</li>
+<li><strong>Public business information:</strong> to prepare scans we review information businesses publish themselves, such as their own website, business phone and address, and public license listings.</li>
+<li><strong>Payments:</strong> handled by Stripe. We receive your name, email, plan and payment status, never your full card number.</li>
+<li>The website uses no advertising or analytics trackers and sets no tracking cookies.</li></ul>
+<h2>The signup form</h2>
+<p>When you submit the signup form on this website, we collect the information below so we can deliver the service and match your payment to your record. We do not sell this information, and we do not use it for advertising.</p>
+<ul>
+<li><strong>Contact:</strong> your name, email, and mobile phone number.</li>
+<li><strong>Business:</strong> business name, category or type, business phone, website URL if you provide one, the services you offer, business hours, and the cities in your service area.</li>
+<li><strong>Private street address:</strong> street, city, state, and ZIP. We store this as a private address, marked to be hidden from customers, so we can verify and set up your listing.</li>
+<li><strong>Plan:</strong> the plan you choose, and, for a website request, the website option you pick.</li>
+<li><strong>Logo and photos:</strong> a logo and photos you upload on the form. If the form cannot upload those files, it asks you to email them to <a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a>.</li>
+<li><strong>Agreement:</strong> a record that you accepted the Client Service Agreement, the agreement version, the time you accepted it, and the text you agreed to.</li>
+<li><strong>Client ID:</strong> a reference we create for your signup. For paid plans, we pass that Client ID to Stripe as client_reference_id, along with your email, so we can match your payment to your record. A website request uses the same form but is not sent to Stripe checkout.</li>
+<li><strong>Technical details sent with the form:</strong> the signup page address, your browser's user agent, and how long the form was open before you submitted it.</li>
+</ul>
+<p><strong>Where it is stored.</strong> Your signup is saved in the intake_submissions table in our Supabase database, through the intake-submit function. That function stores your written details; it does not receive logo or photo files. When the Google Apps Script intake is in use, the same details are also saved under hello@answerpinned.com in Google Drive and Google Sheets: a client folder with a record file, an agreement-acceptance file, and a files folder for your logo and photos, plus a row in the AnswerPinned Client Records sheet. The Apps Script also emails a short signup summary to hello@answerpinned.com that omits the street address. Logos or photos you email are received at hello@answerpinned.com.</p>
+<p>To limit repeated submissions, the intake-submit function also stores a one-way hash of your email and of the network address the form was sent from. It does not store the raw network address in your submission.</p>
+<h2>What we collect for our managed service</h2><ul><li>For Fix and Keep Pinned clients, you grant our team manager access to your Google Business Profile. We handle listing details, reviews and posts only to deliver the service. You can remove that access at any time.</li></ul>
+<h2>What we collect in the app</h2><ul><li><strong>Account:</strong> your name and email from Sign in with Apple, Sign in with Google, or email sign-in. If you use Apple's "Hide My Email," we receive only the relay address.</li>
+<li><strong>Business details you enter:</strong> business name, category, phone, street address or service area, cities, hours, services, website, and notes or requests you send. We keep these on your account (including an account identifier) so you can see your audit, checklist and request status.</li>
+<li><strong>Photos:</strong> photos you choose in the app stay on your phone. The app sends only a photo count and does not upload any photos.</li>
+<li><strong>Purchases:</strong> which paid services you bought and their status, from our records of Stripe Payment Links, which open in Safari. Manage billing opens the Stripe customer portal. The app never sees card data. Those services are performed by our team outside the app. The app does not sell plans or services through the App Store.</li>
+<li><strong>Notifications:</strong> reminders in the app are local only. We do not collect a push token.</li>
+<li>The app sends to our server (Supabase) the Apple or Google sign-in token, your email and name, business name, intake details and request text. The app reads back account and website records.</li>
+<li>The app does not include advertising, analytics, crash or tracking software, does not collect an advertising identifier (IDFA), and does not collect location data.</li></ul>
+<h2>How we use it</h2><p>To deliver scans and audits; to show your visibility results, checklist and request status in the app; to perform the paid services you buy on answerpinned.com (our team does that work outside the app); to match a payment to your signup; to reply to you; to send receipts and the updates you asked for; and to keep the service secure. The app does not include an in-app assistant. We do not sell personal information.</p>
+<h2>AI processing</h2><p>The app does not send your information to any AI service, and it does not include an in-app assistant. Outside the app, when our team runs your free audit, we may ask AI assistants such as ChatGPT, Perplexity and Gemini how they describe your business, using only public details like your business name and location. For paid plans, our team may use AI tools to help draft review replies and posts, which a person reviews before anything is published.</p>
+<h2>Sign in with Apple and Google</h2><p>If you sign in with Apple or Google, we receive your name and email (or, if you use Apple's "Hide My Email," only the private relay email) so we can create and sign you into your account. We do not access your Google Business Profile through the app, and the app does not read or change any Google listing. For Fix and Keep Pinned clients, you grant our team manager access as described above. You can disconnect Apple or Google sign-in at any time in the app, at <a href="https://appleid.apple.com">appleid.apple.com</a>, or at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+<h2>Service providers</h2><p>These companies process data only on our behalf: Supabase (app database, sign-in, account storage, and signup form submissions; logo and photo files are not uploaded to Supabase), Stripe (Payment Links and the customer billing portal), Apple (Sign in with Apple), Google (Sign in with Google, and Google Drive and Google Sheets for signup records under hello@answerpinned.com), AI tools our team uses outside the app for audits and paid-plan drafts (as described above), GitHub Pages (website hosting), and our email and form providers.</p>
+<h2>Calls and text messages</h2><p>We call or text only people who checked the consent box and gave us a number. Reply STOP to any text to opt out; reply HELP for help. Mobile numbers and consent information are not shared with third parties or affiliates for their marketing.</p>
+<h2>Email</h2><p>Every marketing email we send includes a one-click way to unsubscribe, and we honor requests within 10 business days.</p>
+<h2>How long we keep data</h2><ul><li>Scan and contact requests: up to 24 months after our last contact, unless you become a client.</li>
+<li>Client and app account data: while your account or plan is active, then deleted within 30 days of account deletion or cancellation, except billing records we must keep for tax law (up to 7 years).</li>
+<li>Sign in with Apple or Google credentials: deleted as soon as you disconnect that sign-in or delete your account.</li></ul>
+<h2>Deleting your data and your account</h2><p>In the app, tap Account (the person icon at the top), then Delete account, and confirm. This removes your account and its data and revokes Sign in with Apple and Google access. Records described above that we must keep for tax law, and payment records Stripe keeps, are not removed. Or email <a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a> to see, correct or delete your information, or to stop all contact. We respond within 30 days.</p>
+<h2>Security</h2><p>Data is encrypted in transit, access is limited to the people who do the work, and the app database uses row-level security so each account sees only its own data.</p>
+<h2>Children</h2><p>Our services are for businesses and are not directed to children under 13. We do not knowingly collect their data.</p>
+<h2>Changes</h2><p>If we change this policy, we post the new version here with its effective date, and we email clients about material changes.</p>
+<h2>Not affiliated with Google</h2><p>AnswerPinned is not affiliated with or endorsed by Google LLC. Google and Google Business Profile are trademarks of Google LLC.</p>
+<h2>Contact</h2><p>AnswerPinned · 8080 Harborview Rd., Birch Bay, WA 98230 · <a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a> · <a href="app-terms.html">Terms of Service</a> · <a href="app-support.html">Support</a></p>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p class="legal"><a href="app-privacy.html">Privacy</a> · <a href="app-terms.html">Terms</a> · <a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a><br>© 2026 AnswerPinned</p>
+</div></footer></body></html>
