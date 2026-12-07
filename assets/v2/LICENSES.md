@@ -4,9 +4,9 @@ Applies to the shared site system (`assets/style.css`, `assets/site.js`, `assets
 
 | Asset | Where used | Source | License |
 | --- | --- | --- | --- |
-| Hero film `assets/v2/hero/d/*.webp` (1152x648) and `hero/m/*.webp` (540x960), 48 frames each | Homepage scroll-scrubbed hero, and the push-in still in the Websites section | Rendered by AnswerPinned in Blender 4.2 (Cycles) from `scene.py` (kept in `/workspace/answerpinned/home-3d/`): procedural teal pin, gold rings and route, procedural city blocks and river. 24 rendered frames per set, interpolated to 48 with ffmpeg minterpolate | Owned by Veleven Tech / AnswerPinned |
-| `assets/v2/pin-accent.webp` | Pin accent in inner-page headers | Same Blender scene, pin only, transparent background | Owned by Veleven Tech / AnswerPinned |
-| `assets/v2/og.jpg` | Social preview image (og:image) | Crop of hero frame 1 | Owned by Veleven Tech / AnswerPinned |
+| Hero film `assets/v2/hero/d/*.webp` (1152x648) and `hero/m/*.webp` (540x960), 48 frames each | Homepage scroll-scrubbed hero, and the push-in still in the Websites section | Rendered by AnswerPinned in Blender 4.2 (Cycles) from `scene.py` (kept in `/workspace/answerpinned/home-3d/`): procedural teal pin, gold rings and route, procedural city blocks and river. 24 rendered frames per set, interpolated to 48 with ffmpeg minterpolate | Owned by AnswerPinned |
+| `assets/v2/pin-accent.webp` | Pin accent in inner-page headers | Same Blender scene, pin only, transparent background | Owned by AnswerPinned |
+| `assets/v2/og.jpg` | Social preview image (og:image) | Crop of hero frame 1 | Owned by AnswerPinned |
 | comfy_cafe HDRI (2k) | Reflections on the pin in the render only (not served) | Poly Haven, https://polyhaven.com/a/comfy_cafe | CC0 1.0 |
 | Inter (variable, Basic Latin subset) `assets/fonts/inter-var.woff2` | Body text | Fontsource `@fontsource-variable/inter` (Inter by Rasmus Andersson) | SIL Open Font License 1.1 (`assets/fonts/FONT-LICENSES.txt`) |
 | Playfair Display (variable, Basic Latin subset) `assets/fonts/playfair-var.woff2` | Headings | Fontsource `@fontsource-variable/playfair-display` (Claus Eggers Sorensen) | SIL Open Font License 1.1 (`assets/fonts/FONT-LICENSES.txt`) |

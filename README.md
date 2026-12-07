@@ -1,6 +1,6 @@
 # AnswerPinned website
 
-Public site for [answerpinned.com](https://answerpinned.com), a Veleven Tech company.
+Public site for [answerpinned.com](https://answerpinned.com).
 
 This repository is served with GitHub Pages (HTTPS). Custom domain: `answerpinned.com`.
 

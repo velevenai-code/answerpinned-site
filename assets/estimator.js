@@ -1,4 +1,4 @@
-// AnswerPinned (a Veleven Tech company) Visibility Check & Lead Estimator. Runs entirely in the browser.
+// AnswerPinned Visibility Check & Lead Estimator. Runs entirely in the browser.
 // ASSUMPTIONS: per-issue "possible extra leads" percentages are AnswerPinned planning assumptions, NOT measured results.
 // Kept deliberately small, and capped at 10% (conservative) / 20% (likely) of the owner's current monthly leads.
 const ISSUES = {

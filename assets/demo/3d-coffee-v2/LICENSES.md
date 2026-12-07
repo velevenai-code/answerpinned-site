@@ -4,8 +4,8 @@ Larch Hollow Coffee Roasters is fictional. All imagery on this page is computer-
 
 | Asset | Where used | Source | License |
 | --- | --- | --- | --- |
-| Hero film frames `seq/d/*.webp`, `seq/m/*.webp` | Scroll-scrubbed hero | Rendered by AnswerPinned in Blender 4.2 (Cycles) from `source/scene.py`; pouch, beans, label and camera move are our own procedural work | Owned by Veleven Tech / AnswerPinned |
-| Label artwork `source/label.png`, `source/logo.svg` | Printed on the bag | Made by AnswerPinned from `source/label.json` | Owned by Veleven Tech / AnswerPinned |
+| Hero film frames `seq/d/*.webp`, `seq/m/*.webp` | Scroll-scrubbed hero | Rendered by AnswerPinned in Blender 4.2 (Cycles) from `source/scene.py`; pouch, beans, label and camera move are our own procedural work | Owned by AnswerPinned |
+| Label artwork `source/label.png`, `source/logo.svg` | Printed on the bag | Made by AnswerPinned from `source/label.json` | Owned by AnswerPinned |
 | comfy_cafe HDRI (2k) | Lighting in the render | Poly Haven, https://polyhaven.com/a/comfy_cafe | CC0 1.0 |
 | wood_table_worn textures (2k) | Counter top in the render | Poly Haven, https://polyhaven.com/a/wood_table_worn | CC0 1.0 |
 | Paper004 (1K) | Kraft paper of the bag | ambientCG, https://ambientcg.com/view?id=Paper004 | CC0 1.0 |
