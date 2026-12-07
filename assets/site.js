@@ -94,14 +94,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }));
 });
 
-// Starter Bundle CTA switch. While BUNDLE_OPEN is false the bundle buttons send people to the free audit.
-// When the trade name is issued and the Stripe bundle links are re-activated: set BUNDLE_OPEN = true here
-// AND bundleOpen: true in assets/intake-config.js (see the launch checklist in bundle-webhook-spec.md).
+// PAID_OPEN: the one flag for every paid call to action (Fix, Keep Pinned, Keep Pinned Plus, Starter Bundle).
+// While false, those buttons point at the free audit (scan.html) and signup.html / intake.js never send anyone to Stripe.
+// The Stripe buy.stripe.com URLs stay in assets/intake.js. To switch paid plans back on, set PAID_OPEN = true here
+// (after the trade name is issued and the Stripe Payment Links are active again). That is the only change needed.
 (function () {
-  const BUNDLE_OPEN = false;
-  if (!BUNDLE_OPEN) return;
-  document.querySelectorAll("[data-bundle-cta]").forEach((a) => {
-    a.setAttribute("href", a.dataset.openHref || "signup.html?plan=bundle");
+  const PAID_OPEN = false;
+  window.AP_PAID_OPEN = PAID_OPEN;
+  if (!PAID_OPEN) return;
+  document.querySelectorAll("[data-paid-cta]").forEach((a) => {
+    if (a.dataset.openHref) a.setAttribute("href", a.dataset.openHref);
     if (a.dataset.openLabel) a.textContent = a.dataset.openLabel;
+    if (a.dataset.openGate) { a.dataset.gate = a.dataset.openGate; a.setAttribute("aria-disabled", "true"); }
   });
+  document.querySelectorAll("[data-paid-only]").forEach((el) => { el.hidden = false; });
+  document.querySelectorAll("[data-closed-only]").forEach((el) => { el.hidden = true; });
 })();

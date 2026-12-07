@@ -8,14 +8,15 @@
     fix: { url: "https://buy.stripe.com/fZu8wR0us42HctC7mNfMA00", name: "Google Listing Fix ($260 one time)" },
     shop: { url: "https://buy.stripe.com/fZu9AV2CAeHl8dm8qRfMA01", name: "Keep Pinned ($99/month)" },
     growing: { url: "https://buy.stripe.com/9B65kF0usar51OY5eFfMA02", name: "Keep Pinned Plus ($249/month)" },
-    // Starter Bundle links are INACTIVE in Stripe and gated by AP_INTAKE.bundleOpen (false until the trade name is issued).
+    // Stripe Payment Links. They are only used when window.AP_PAID_OPEN is true (flag in assets/site.js). Bundle links are INACTIVE in Stripe until launch.
     bundle: { url: "https://buy.stripe.com/dRm28ta52czd65eePffMA04", name: "Starter Bundle ($499 one time)" },
     bundlecare: { url: "https://buy.stripe.com/6oU9AV6SQ1Uzalu22tfMA05", name: "Starter Bundle upkeep ($49/month for 12 months, then $118/month)" }
   };
-  var BUNDLE_OPEN = CFG.bundleOpen === true;
+  var PAID_OPEN = window.AP_PAID_OPEN === true;
   var WEBSITE = { name: "Website build (price confirmed on intake)" };
-  var PLAN_ALIASES = { fix: "fix", "260": "fix", shop: "shop", small: "shop", "99": "shop", growing: "growing", "249": "growing", website: "website", build: "website" };
-  if (BUNDLE_OPEN) { PLAN_ALIASES.bundle = "bundle"; PLAN_ALIASES["499"] = "bundle"; PLAN_ALIASES.bundlecare = "bundlecare"; PLAN_ALIASES["118"] = "bundlecare"; }
+  var PLAN_ALIASES = { website: "website", build: "website" };
+  if (PAID_OPEN) { PLAN_ALIASES.fix = "fix"; PLAN_ALIASES["260"] = "fix"; PLAN_ALIASES.shop = "shop"; PLAN_ALIASES.small = "shop"; PLAN_ALIASES["99"] = "shop"; PLAN_ALIASES.growing = "growing"; PLAN_ALIASES["249"] = "growing"; }
+  if (PAID_OPEN) { PLAN_ALIASES.bundle = "bundle"; PLAN_ALIASES["499"] = "bundle"; PLAN_ALIASES.bundlecare = "bundlecare"; PLAN_ALIASES["118"] = "bundlecare"; }
   var BUILD_ALIASES = { starter: "Starter, quoted at $850", starter3da: "Starter with 3D accent add-on, quoted at $1,100", standard: "Standard, quoted at $1,650", standard3da: "Standard with 3D accent add-on, quoted at $1,900", accent: "Standard with 3D accent add-on, quoted at $1,900", standard3d: "Standard with 3D hero add-on, quoted at $2,350", hero: "Standard with 3D hero add-on, quoted at $2,350", "3d-hero": "Standard with 3D hero add-on, quoted at $2,350", "3d": "Interactive 3D Website, quoted at $2,950", interactive: "Interactive 3D Website, quoted at $2,950", interactive3d: "Interactive 3D Website, quoted at $2,950", care: "Site Care, $29/month", unsure: "Not sure yet" };
   var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var CATS = [["exterior", "Exterior"], ["interior", "Interior"], ["team", "Team"], ["products", "Products"], ["jobs", "Jobs and projects"]];
@@ -24,7 +25,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var form = $("intake");
   if (!form) return;
-  if (BUNDLE_OPEN) { ["plan-bundle", "plan-bundlecare"].forEach(function (id) { var el = $(id); if (el) el.hidden = false; }); }
   var openedAt = Date.now();
   var cities = [];
   var photos = []; // {cat, name, blob, url, id}
@@ -42,6 +42,7 @@
     if (choice) choice.hidden = !website;
     if (submit) submit.textContent = website ? "Request a build" : "Continue to secure checkout";
   }
+  if (!PAID_OPEN) form.querySelectorAll("input[name=plan]").forEach(function (r) { if (r.value !== "website") r.checked = false; }); // drop any autofill-restored paid choice
   (function () {
     var params = new URLSearchParams(location.search);
     var key = PLAN_ALIASES[(params.get("plan") || "").toLowerCase()];
@@ -305,6 +306,7 @@
   function say(t, bad) { var m = $("form-msg"); m.textContent = t; m.style.color = bad ? "#c0392b" : ""; }
 
   function checkoutUrl(plan, email, ref) {
+    if (!PAID_OPEN || !STRIPE[plan]) return location.origin + "/scan.html"; // never hand out a Stripe URL while paid plans are closed
     var q = new URLSearchParams(); q.set("prefilled_email", email); q.set("client_reference_id", ref);
     if (plan === "bundlecare") q.set("prefilled_promo_code", "STARTER49");
     return STRIPE[plan].url + "?" + q.toString();
@@ -363,6 +365,7 @@
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (busy) return;
+    if (!PAID_OPEN && selectedPlan() && selectedPlan() !== "website") { say("Paid plans open soon. Please start with the free audit at scan.html.", true); return; }
     if (!agree.checked) { say("Please tick the agreement box to continue.", true); return; }
     if (needsRenew() && !(renew && renew.checked)) { say("Please tick the monthly renewal box to continue.", true); return; }
     var bad = validate();
