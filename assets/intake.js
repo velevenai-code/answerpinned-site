@@ -326,6 +326,18 @@
     if (plan === "bundle") record.website_build = "Starter one-page, included in the Starter Bundle ($499)";
     return record;
   }
+  // Records the exact monthly-renewal consent the person ticked (only when the chosen plan renews). Sent to the Apps Script as renew_consent.
+  // text_version names the wording, text_hash is the SHA-256 of the exact label shown next to the box at submit time.
+  var RENEW_VERSION = "renew-2026-12-06";
+  async function renewConsent(plan) {
+    if (!SUBS[plan] || !renew || !renew.checked) return null;
+    var text = $("renew-text").textContent, hash = "";
+    try {
+      var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      hash = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    } catch (x) { hash = ""; }
+    return { consented: true, consented_at: new Date().toISOString(), plan: plan, text_version: RENEW_VERSION + "-" + plan, text_hash: hash, text_hash_alg: "sha256", text: text };
+  }
   function acceptance() {
     return { accepted: true, version: VERSION, accepted_at: new Date().toISOString(), agreement_url: location.origin + "/agreement.html", text: AGREE_TEXT, page: location.href.split("?")[0] };
   }
@@ -376,7 +388,7 @@
       return;
     }
     if (form.elements.company_website.value) return; // honeypot
-    var data = collect(), acc = acceptance();
+    var data = collect(), acc = acceptance(), rc = await renewConsent(data.plan);
     if (photos.length < 10 && !confirm("You've added " + photos.length + " photo" + (photos.length === 1 ? "" : "s") + ". We ask for 10 to 20 real photos so your profile looks great. Continue anyway? (You can email more later.)")) return;
 
     busy = true; submit.disabled = true; $("after").innerHTML = "";
@@ -396,7 +408,7 @@
       // Apps Script issues the Sheet Client ID. Reuse that as the Supabase ref and Stripe client_reference_id (no Code.gs change).
       if (endpointOn) {
         try {
-          var created = await postEndpointRetry({ action: "create", ref: newRef(), record: data, agreement: acc, client_ts: meta.client_ts, fill_ms: meta.fill_ms, hp: meta.hp, ua: meta.ua }, 1, AS_CREATE_MS, false);
+          var created = await postEndpointRetry({ action: "create", ref: newRef(), record: data, agreement: acc, renew_consent: rc, client_ts: meta.client_ts, fill_ms: meta.fill_ms, hp: meta.hp, ua: meta.ua }, 1, AS_CREATE_MS, false);
           if (created && created.ok && created.id && created.id !== "AP-OK") {
             asOk = true; id = created.id; token = created.token || null;
           }

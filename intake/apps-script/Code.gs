@@ -24,7 +24,8 @@ var CATEGORIES = ['logo', 'exterior', 'interior', 'team', 'products', 'jobs'];
 var HEADERS = ['Client ID', 'Created (Pacific)', 'Plan', 'Contact name', 'Email', 'Contact phone', 'Business name', 'Category',
   'Business phone', 'Website', 'Street address (PRIVATE)', 'City', 'State', 'ZIP', 'Service area cities', 'Hours', 'Services',
   'Logo files', 'Photo files', 'Photos expected', 'Files failed', 'Agreement version', 'Agreement accepted at (UTC)',
-  'Paid? (fill in from Stripe)', 'Drive folder', 'Notes'];
+  'Paid? (fill in from Stripe)', 'Drive folder', 'Notes',
+  'Renewal consent', 'Renewal consent at (client, UTC)', 'Renewal consent at (server, UTC)', 'Renewal consent version', 'Renewal consent text SHA-256'];
 
 function doGet() { return out_({ ok: true, service: 'answerpinned-intake', agreement_version: AGREEMENT_VERSION }); }
 
@@ -66,7 +67,11 @@ function sheet_() {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
     sh.setFrozenRows(1);
   }
-  return ss.getSheetByName('Clients') || ss.getSheets()[0];
+  var sheet = ss.getSheetByName('Clients') || ss.getSheets()[0];
+  // Older sheets were created with fewer columns: add any missing header cells (new columns are always appended at the end).
+  var have = sheet.getLastColumn();
+  if (have < HEADERS.length) sheet.getRange(1, have + 1, 1, HEADERS.length - have).setValues([HEADERS.slice(have)]).setFontWeight('bold');
+  return sheet;
 }
 
 function newId_() {
@@ -87,12 +92,14 @@ function hoursText_(hours) {
 }
 
 function create_(b) {
-  var r = b.record || {}, a = b.agreement || {};
+  var r = b.record || {}, a = b.agreement || {}, rc = b.renew_consent || null;
   if (b.hp) return { ok: true, id: 'AP-OK', token: 'x' };                         // honeypot: pretend success
   if (a.accepted !== true || a.version !== AGREEMENT_VERSION) return { ok: false, fatal: true, error: 'Agreement not accepted.' };
   if (!str_(r.email) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(str_(r.email))) return { ok: false, fatal: true, error: 'A valid email is required.' };
   if (!str_(r.business_name)) return { ok: false, fatal: true, error: 'Business name is required.' };
   if (['fix', 'shop', 'growing', 'website', 'bundle', 'bundlecare'].indexOf(r.plan) < 0) return { ok: false, fatal: true, error: 'Unknown plan.' };
+  // The optional-upkeep plan renews monthly: require the recorded consent (ticked box, ISO time, wording version and hash).
+  if (r.plan === 'bundlecare' && !(rc && rc.consented === true && str_(rc.consented_at, 40) && str_(rc.text_version, 60) && str_(rc.text_hash, 80))) return { ok: false, fatal: true, error: 'Renewal consent not recorded.' };
   brake_();
 
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -118,18 +125,24 @@ function create_(b) {
       files_expected: { logo: Number(r.logo_expected) ? 1 : 0, photos: Math.min(Number(r.photos_expected) || 0, 20) },
       agreement: { accepted: true, version: str_(a.version, 10), accepted_at_client: str_(a.accepted_at, 40), accepted_at_server: now.toISOString(),
         url: str_(a.agreement_url, 200), text: str_(a.text, 1000), page: str_(a.page, 200), user_agent: str_(b.ua, 300) },
+      renew_consent: rc && rc.consented === true ? { consented: true, consented_at_client: str_(rc.consented_at, 40), recorded_at_server: now.toISOString(), plan: str_(rc.plan, 20),
+        text_version: str_(rc.text_version, 60), text_sha256: str_(rc.text_hash, 80), text: str_(rc.text, 1200) } : null,
       stripe: { client_reference_id: id, note: r.plan === 'website' ? 'No Stripe payment. The website price is confirmed on intake.' : 'Match the Stripe payment by client_reference_id = client_id.' }
     };
     folder.createFile('record.json', JSON.stringify(record, null, 2), 'application/json');
     folder.createFile('agreement-acceptance.txt', 'Client ' + id + ' (' + record.contact.email + ') accepted the AnswerPinned Client Service Agreement ' + record.agreement.version +
       '\nAccepted at (client clock): ' + record.agreement.accepted_at_client + '\nAccepted at (server clock): ' + record.agreement.accepted_at_server +
-      '\nAgreement page: ' + record.agreement.url + '\n\nText agreed to:\n' + record.agreement.text + '\n', 'text/plain');
+      '\nAgreement page: ' + record.agreement.url + '\n\nText agreed to:\n' + record.agreement.text + '\n' +
+      (record.renew_consent ? '\nMonthly renewal consent (ticked box), client clock ' + record.renew_consent.consented_at_client + ', server clock ' + record.renew_consent.recorded_at_server +
+        '\nWording version: ' + record.renew_consent.text_version + '  SHA-256: ' + record.renew_consent.text_sha256 + '\nText consented to:\n' + record.renew_consent.text + '\n' : ''), 'text/plain');
 
     var row = [id, Utilities.formatDate(now, 'America/Los_Angeles', 'yyyy-MM-dd HH:mm'), record.plan_name, record.contact.name, record.contact.email, record.contact.phone,
       record.business.name, record.business.category, record.business.phone, record.business.website,
       record.business.address.street, record.business.address.city, record.business.address.state, record.business.address.zip,
       record.business.service_area_cities.join(', '), hoursText_(record.business.hours), record.business.services,
-      0, 0, record.files_expected.photos, '', record.agreement.version, record.agreement.accepted_at_server, '', folder.getUrl(), ''];
+      0, 0, record.files_expected.photos, '', record.agreement.version, record.agreement.accepted_at_server, '', folder.getUrl(), '',
+      record.renew_consent ? 'Yes' : '', record.renew_consent ? record.renew_consent.consented_at_client : '', record.renew_consent ? record.renew_consent.recorded_at_server : '',
+      record.renew_consent ? record.renew_consent.text_version : '', record.renew_consent ? record.renew_consent.text_sha256 : ''];
     sheet_().appendRow(row);
 
     props_().setProperty('f_' + id, folder.getId() + '|' + token);
