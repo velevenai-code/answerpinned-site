@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Unsubscribe | AnswerPinned</title>
+<meta name="description" content="Unsubscribe from AnswerPinned email.">
+<link rel="icon" href="/assets/favicon.svg">
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fb;--card:#fff;--ink:#1f2933;--muted:#55606e;--line:#e3e8ef;--teal:#0a6f65;--navy:#142b4c}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f14;--card:#131921;--ink:#e8eef5;--muted:#a9b5c3;--line:#263140;--teal:#2fd3bf;--navy:#e8eef5}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{width:100%;max-width:34rem;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+.brand{font-weight:800;color:var(--navy);margin:0 0 18px;font-size:1.05rem}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 12px;color:var(--navy)}
+p{margin:0 0 16px}.muted{color:var(--muted);font-size:15px}
+button{font:inherit;font-weight:700;min-height:48px;padding:12px 26px;border-radius:999px;border:0;background:var(--teal);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#06201c}}
+button[disabled]{opacity:.6;cursor:progress}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+a{color:var(--teal)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p class="brand">AnswerPinned</p>
+<div id="ask" hidden>
+<h1>Stop emails from AnswerPinned?</h1>
+<p>This will unsubscribe <strong id="who"></strong>. If we made a demo site for your business, we will take it down within one business day.</p>
+<p><button id="go" type="button">Unsubscribe</button></p>
+</div>
+<div id="done" hidden role="status">
+<h1>You&rsquo;re unsubscribed</h1>
+<p><strong id="who2"></strong> won&rsquo;t get any more email from AnswerPinned. If we made a demo site for your business, we will take it down within one business day.</p>
+</div>
+<div id="bad" hidden>
+<h1 id="badh">This link isn&rsquo;t valid</h1>
+<p id="badp">Reply to our email with the word &ldquo;unsubscribe&rdquo;, or write to <a href="mailto:hello@answerpinned.com?subject=unsubscribe">hello@answerpinned.com</a>, and we will stop right away.</p>
+</div>
+<noscript><p>This page needs JavaScript. To unsubscribe without it, reply to our email with the word &ldquo;unsubscribe&rdquo; or write to <a href="mailto:hello@answerpinned.com?subject=unsubscribe">hello@answerpinned.com</a>.</p></noscript>
+<p class="muted">AnswerPinned &middot; <a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a> &middot; <a href="/terms.html">Terms</a> &middot; <a href="/privacy.html">Privacy</a></p>
+</main>
+<script>
+(function(){
+  var ENDPOINT='https://yrwrfewnmltksyrdonmo.supabase.co/functions/v1/unsubscribe';
+  var q=new URLSearchParams(location.search), e=q.get('e')||'', t=q.get('t')||'', email='';
+  function show(id){['ask','done','bad'].forEach(function(x){document.getElementById(x).hidden=(x!==id)})}
+  try{ email=atob(e.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((e.length+3)%4)); }catch(_){}
+  if(!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)||!t){ show('bad'); return; }
+  document.getElementById('who').textContent=email; document.getElementById('who2').textContent=email;
+  show('ask');
+  var b=document.getElementById('go');
+  b.addEventListener('click',function(){
+    b.disabled=true;
+    fetch(ENDPOINT+'?e='+encodeURIComponent(e)+'&t='+encodeURIComponent(t),{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'List-Unsubscribe=One-Click&via=page'})
+      .then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){return {s:r.status,j:j}})})
+      .then(function(x){ if(x.s===200&&x.j&&x.j.ok){show('done');} else if(x.s===400){show('bad');} else {throw new Error('x')} })
+      .catch(function(){ b.disabled=false; document.getElementById('badh').textContent='Something went wrong'; document.getElementById('badp').innerHTML='Please try again, or reply to our email with the word &ldquo;unsubscribe&rdquo;. We will stop right away.'; document.getElementById('bad').hidden=false; });
+  });
+})();
+</script>
+</body>
+</html>
