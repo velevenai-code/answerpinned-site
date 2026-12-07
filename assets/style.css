@@ -215,3 +215,10 @@ footer .legal a{text-decoration:underline;color:#D9DED9}
 @media (max-width:420px){.logo{font-size:19px}.logo small{font-size:10.5px;letter-spacing:.08em}.menu-btn{padding:0 14px}}
 /* skip rendering work for sections that start off screen */
 /* (content-visibility tried and removed: it confused contrast audits) */
+
+/* subscription terms next to pay buttons (ROSCA) */
+.rosca{background:var(--alt);border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:14px;padding:16px 18px;margin:16px 0;font-size:14.5px}
+.rosca p{margin:0 0 10px}
+.rosca label{margin:0;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.rosca input{width:20px;height:20px;flex:0 0 auto;margin-top:2px;accent-color:var(--teal)}
+.btn.is-off{opacity:.45;cursor:not-allowed;transform:none}

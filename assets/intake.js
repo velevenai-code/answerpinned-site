@@ -181,8 +181,21 @@
 
   /* ---------- agreement gate ---------- */
   var agree = $("agree"), submit = $("submit");
-  function gate() { submit.disabled = !agree.checked; $("submit-hint").style.display = agree.checked ? "none" : ""; }
-  agree.addEventListener("change", gate); gate(); paintPlan();
+  var renew = $("renew"), SUBS = { shop: "$99", growing: "$249" };
+  function needsRenew() { return !!SUBS[selectedPlan()]; }
+  function ok() { return agree.checked && (!needsRenew() || (renew && renew.checked)); }
+  function gate() {
+    var r = $("rosca"), sub = needsRenew();
+    if (r) { r.hidden = !sub; if (sub) {
+      var p = SUBS[selectedPlan()];
+      $("rosca-text").innerHTML = "<strong>Monthly subscription.</strong> " + p + "/month, plus applicable WA sales tax, billed at checkout and then every month on the same date. It renews automatically until you cancel. Cancel anytime online through the Stripe billing link in your receipt, or by emailing <a href=\"mailto:hello@answerpinned.com?subject=Cancel%20my%20subscription\">hello@answerpinned.com</a>. Cancelling stops the next renewal and we confirm it by email. <a href=\"terms.html#cancel\" target=\"_blank\" rel=\"noopener\">How to cancel</a>.";
+      $("renew-text").textContent = "I understand this plan renews automatically every month at " + p + " plus applicable WA sales tax until I cancel, and I know how to cancel."; } }
+    submit.disabled = !ok(); $("submit-hint").style.display = ok() ? "none" : "";
+    $("submit-hint").textContent = agree.checked ? "Tick the renewal box to continue." : "Tick the agreement box to continue.";
+  }
+  agree.addEventListener("change", gate); if (renew) renew.addEventListener("change", gate);
+  [].forEach.call(document.querySelectorAll('input[name="plan"]'), function (x) { x.addEventListener("change", gate); });
+  gate(); paintPlan();
 
   /* ---------- validation ---------- */
   function validate() {
@@ -255,6 +268,7 @@
     e.preventDefault();
     if (busy) return;
     if (!agree.checked) { say("Please tick the agreement box to continue.", true); return; }
+    if (needsRenew() && !(renew && renew.checked)) { say("Please tick the monthly renewal box to continue.", true); return; }
     var bad = validate();
     if (bad) {
       say("Please finish the highlighted fields.", true);
@@ -319,7 +333,7 @@
       if (data.plan === "website") {
         say("Request saved (reference " + id + "). We confirm the website price on intake. There is no online payment for websites yet.");
         $("after").innerHTML = '<div class="notice">Reference <strong>' + id + '</strong>. We will email you to confirm the price before any deposit.</div>';
-        busy = false; submit.disabled = !agree.checked; return;
+        busy = false; gate(); return;
       }
       var go = checkoutUrl(data.plan, data.email, id);
       try { sessionStorage.setItem("ap_client_ref", id); } catch (x) {}
@@ -332,7 +346,7 @@
       window.location.href = go;
     } catch (err) {
       say("We couldn't save your details just now, so we haven't sent you to checkout. Please try again, or email hello@answerpinned.com.", true);
-      busy = false; submit.disabled = !agree.checked;
+      busy = false; gate();
     }
   });
 })();
