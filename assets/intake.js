@@ -215,7 +215,24 @@
   }
 
   /* ---------- transport ---------- */
+  function clip(s, n) { return String(s == null ? "" : s).slice(0, n); }
+  function sbInsert(row) {
+    var S = CFG.supabase;
+    return fetch(S.url + "/rest/v1/" + S.table, { method: "POST", headers: { apikey: S.key, Authorization: "Bearer " + S.key, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) })
+      .then(function (r) { if (r.ok) return { ok: true }; return r.text().then(function (t) { return { ok: false, error: "save failed (" + r.status + ")", fatal: r.status >= 400 && r.status < 500, detail: t }; }); });
+  }
   function post(payload) {
+    if (CFG.supabase && CFG.supabase.url) {
+      if (payload.action === "create") {
+        var rec = payload.record, ref = payload.ref;
+        return sbInsert({ ref: ref, kind: "signup", plan: clip(rec.plan, 40), business_name: clip(rec.business_name, 160), contact_name: clip(rec.contact_name, 120),
+          email: clip(rec.email, 254), phone: clip(rec.contact_phone, 40), payload: { record: rec, client_ts: payload.client_ts, fill_ms: payload.fill_ms, page: location.href.split("?")[0] },
+          agreement: payload.agreement, hp: payload.hp || null, user_agent: clip(payload.ua, 400) })
+          .then(function (r) { if (r.ok) { r.id = ref; r.token = null; } return r; });
+      }
+      // Files are not uploaded to Supabase yet; the page asks the client to email photos instead.
+      return Promise.resolve({ ok: payload.action === "finish", fatal: true, error: "file upload not enabled" });
+    }
     return fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" })
       .then(function (r) { return r.json(); });
   }
@@ -284,7 +301,7 @@
     busy = true; submit.disabled = true; $("after").innerHTML = "";
 
     // Fallback until the intake endpoint is configured: pre-filled email (text only), then checkout for paid plans.
-    if (!CFG.endpoint) {
+    if (!CFG.endpoint && !(CFG.supabase && CFG.supabase.url)) {
       var ref = newRef();
       var lines = ["AnswerPinned signup " + ref, "Plan: " + data.plan_name, "Name: " + data.contact_name, "Email: " + data.email, "Mobile: " + data.contact_phone,
         "Business: " + data.business_name, "Category: " + data.category, "Business phone: " + data.business_phone, "Website: " + (data.website || "(none)"),
@@ -312,11 +329,12 @@
 
     try {
       say("Saving your details…"); setProgress(0.05);
-      var created = await postRetry({ action: "create", record: data, agreement: acc, client_ts: openedAt, fill_ms: Date.now() - openedAt, hp: form.elements.company_website.value, ua: navigator.userAgent }, 3);
+      var created = await postRetry({ action: "create", ref: newRef(), record: data, agreement: acc, client_ts: openedAt, fill_ms: Date.now() - openedAt, hp: form.elements.company_website.value, ua: navigator.userAgent }, 3);
       var id = created.id, token = created.token;
-      var queue = [];
-      if (logo) queue.push({ cat: "logo", name: logo.name, blob: logo.blob });
-      photos.forEach(function (p) { queue.push({ cat: p.cat, name: p.name, blob: p.blob }); });
+      var queue = [], sbMode = !!(CFG.supabase && CFG.supabase.url);
+      if (sbMode && (logo || photos.length)) { try { sessionStorage.setItem("ap_photos_pending", "1"); } catch (x) {} }
+      if (!sbMode && logo) queue.push({ cat: "logo", name: logo.name, blob: logo.blob });
+      if (!sbMode) photos.forEach(function (p) { queue.push({ cat: p.cat, name: p.name, blob: p.blob }); });
       var failed = [], pn = 0;
       for (var i = 0; i < queue.length; i++) {
         var it = queue[i];
@@ -331,7 +349,7 @@
       try { await postRetry({ action: "finish", id: id, token: token, files_attempted: queue.length, files_failed: failed }, 2); } catch (x) {}
       setProgress(1);
       if (data.plan === "website") {
-        say("Request saved (reference " + id + "). We confirm the website price on intake. There is no online payment for websites yet.");
+        say("Request saved (reference " + id + "). We confirm the website price on intake. There is no online payment for websites yet." + (sbMode && (logo || photos.length) ? " Please email your logo and photos to hello@answerpinned.com with your reference." : ""));
         $("after").innerHTML = '<div class="notice">Reference <strong>' + id + '</strong>. We will email you to confirm the price before any deposit.</div>';
         busy = false; gate(); return;
       }
@@ -340,6 +358,12 @@
       if (failed.length) {
         say("Your details are saved (reference " + id + "), but " + failed.length + " file" + (failed.length === 1 ? "" : "s") + " didn't upload.", true);
         $("after").innerHTML = '<div class="notice">Please email these to <a href="mailto:hello@answerpinned.com?subject=' + encodeURIComponent("Photos for " + id) + '">hello@answerpinned.com</a> with reference <strong>' + id + '</strong>: ' + failed.map(function (n) { return n.replace(/[<>&]/g, ""); }).join(", ") + '.</div><p><a class="btn solid" href="' + go.replace(/&/g, "&amp;") + '">Continue to secure checkout</a></p>';
+        busy = false; return;
+      }
+      if (sbMode && (logo || photos.length)) {
+        var mail = "mailto:hello@answerpinned.com?subject=" + encodeURIComponent("Photos for " + id + " - " + data.business_name);
+        say("Your details are saved (reference " + id + "). Please email your logo and photos, then continue to checkout.");
+        $("after").innerHTML = '<p><a class="btn line" href="' + mail + '">1. Email my photos (reference ' + id + ')</a></p><p><a class="btn solid" href="' + go.replace(/&/g, "&amp;") + '">2. Continue to secure checkout</a></p>';
         busy = false; return;
       }
       say("All saved. Taking you to secure checkout…");

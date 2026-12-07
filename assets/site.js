@@ -38,6 +38,8 @@ function reveal() {
 // FORM BACKEND: replace FORM_ENDPOINT with your Formspree (https://formspree.io/f/xxxx) or Tally endpoint before launch.
 const FORM_ENDPOINT = "https://formspree.io/f/REPLACE_WITH_FORM_ID";
 // BOOKING LINK: replace with your Cal.com event link (e.g. https://cal.com/answerpinned/10min).
+// SUPABASE (public anon key, insert-only by RLS into public.intake_submissions; it cannot read anything).
+const SB = { url: "https://yrwrfewnmltksyrdonmo.supabase.co", key: "sb_publishable_qzGU9EBsbqWqSasxmiTu_g_OsWviB9n", table: "intake_submissions" };
 const BOOKING_URL = "https://cal.com/REPLACE_WITH_USERNAME/10min";
 // PAYMENTS: plan buttons link to checkout/*.html. The pay button continues to signup.html,
 // which requires the service agreement, then opens the existing Stripe Payment Link.
@@ -62,6 +64,19 @@ document.addEventListener("DOMContentLoaded", () => {
     data.set("sms_call_consent", consent.checked ? "YES - checked by user" : "NO");
     data.set("consent_text", form.querySelector("#consent-text, .consent-text").innerText.trim());
     data.set("submitted_at", new Date().toISOString());
+    if (FORM_ENDPOINT.includes("REPLACE_WITH") && SB.url) {
+      const obj = {}; data.forEach((v, k) => { if (k !== "_gotcha" && typeof v === "string") obj[k] = v.slice(0, 4000); });
+      const ref = "AP-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const btn = form.querySelector("[type=submit]"); if (btn) btn.disabled = true;
+      try {
+        const r = await fetch(SB.url + "/rest/v1/" + SB.table, { method: "POST", headers: { apikey: SB.key, Authorization: "Bearer " + SB.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ ref, kind: form.id === "est-form" ? "estimate" : "scan", business_name: String(data.get("business_name") || "").slice(0, 160), email: String(data.get("email") || "").slice(0, 254),
+            phone: String(data.get("phone") || "").slice(0, 40) || null, payload: obj, hp: form.querySelector("[name=_gotcha]").value || null, user_agent: navigator.userAgent.slice(0, 400) }) });
+        if (!r.ok) throw new Error(String(r.status));
+        form.reset(); msg.textContent = "Thanks! Your free scan request is in (reference " + ref + "). We'll email your results within 2 business days."; msg.style.color = "#0a6f65";
+      } catch { msg.textContent = "Something went wrong. Please email hello@answerpinned.com instead."; msg.style.color = "#b02a2a"; }
+      if (btn) btn.disabled = false; return;
+    }
     if (FORM_ENDPOINT.includes("REPLACE_WITH")) {
       // No form backend yet: open a pre-filled email to hello@answerpinned.com so the request still reaches us.
       const lines = []; data.forEach((v, k) => { if (k !== "_gotcha" && k !== "consent_text" && v) lines.push(k + ": " + v); });
