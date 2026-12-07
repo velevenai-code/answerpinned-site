@@ -4,7 +4,7 @@
 // (see intake/README.md) and paste the web app URL (ends in /exec) between the quotes below.
 // Until it is set, the form falls back to a pre-filled email to hello@answerpinned.com (text details only).
 window.AP_INTAKE = {
-  endpoint: "",
+  endpoint: "https://script.google.com/macros/s/AKfycbxXXWSvRADoJKErT4UyUM2i50lHidQj0xGL--nl4uBHd2gRBe4GLWNLJRhfjfEO2Uzcgw/exec",
   // Supabase public anon/publishable key. The form posts to /functions/v1/intake-submit (not the table).
   supabase: { url: "https://yrwrfewnmltksyrdonmo.supabase.co", key: "sb_publishable_qzGU9EBsbqWqSasxmiTu_g_OsWviB9n", table: "intake_submissions" },
   agreementVersion: "v1"
