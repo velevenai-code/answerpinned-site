@@ -283,12 +283,12 @@
         return r.text().then(function (t) { return { ok: false, error: "save failed (" + r.status + ")", fatal: r.status >= 400 && r.status < 500, detail: t }; });
       });
   }
-  function saveSupabase(id, rec, agreement, meta) {
+  function saveSupabase(id, rec, agreement, meta, rc) {
     return timeoutOf(sbInsert({
       ref: id, kind: "signup", plan: clip(rec.plan, 40), business_name: clip(rec.business_name, 160), contact_name: clip(rec.contact_name, 120),
       email: clip(rec.email, 254), phone: clip(rec.contact_phone, 40),
       payload: { record: rec, client_ts: meta.client_ts, fill_ms: meta.fill_ms, page: meta.page },
-      agreement: agreement, hp: meta.hp || null, user_agent: clip(meta.ua, 400)
+      agreement: agreement, renew_consent: rc || null, hp: meta.hp || null, user_agent: clip(meta.ua, 400)
     }).then(function (r) {
       if (r && r.ok) { r.id = r.id || id; return r; }
       var err = new Error((r && r.error) || "supabase error"); err.fatal = !!(r && r.fatal); throw err;
@@ -418,7 +418,7 @@
 
       var started = Date.now();
       var sbPromise = supabaseOn
-        ? saveSupabase(id, data, acc, meta).then(function (r) { sbOk = !!(r && r.ok); return r; }, function () { sbOk = false; return { ok: false }; })
+        ? saveSupabase(id, data, acc, meta, rc).then(function (r) { sbOk = !!(r && r.ok); return r; }, function () { sbOk = false; return { ok: false }; })
         : Promise.resolve({ ok: false, skipped: true });
 
       if (asOk && token) {
