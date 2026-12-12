@@ -12,6 +12,6 @@ Applies to the shared site system (`assets/style.css`, `assets/site.js`, `assets
 | Playfair Display (variable, Basic Latin subset) `assets/fonts/playfair-var.woff2` | Headings | Fontsource `@fontsource-variable/playfair-display` (Claus Eggers Sorensen) | SIL Open Font License 1.1 (`assets/fonts/FONT-LICENSES.txt`) |
 | Demo thumbnails on the homepage (`assets/demo/3d-coffee-v2/img/roastery-wide-640.webp`) | "See our work" card, linked from the demo itself | AI-generated demo imagery, see `assets/demo/3d-coffee-v2/LICENSES.md` | Labeled "Demo · fictional business" on the card |
 
-No animation library is used on the public pages: the scroll film, reveals and menu are a few lines of our own code (`site.js`, inline script on the homepage) plus CSS scroll-driven animation. No paid assets, no stock photos, no third-party scripts, no analytics, no ads, no social links.
+No animation library is used on the public pages: the scroll film, reveals and menu are a few lines of our own code (`site.js`, inline script on the homepage) plus CSS scroll-driven animation. No paid assets, no third-party scripts, no analytics, no ads, no social links. Since the Dec 12, 2026 refresh, the site also uses self-hosted Pexels-licensed trades photography in `assets/photos/`; see `/LICENSES.md` for each photo's source and license.
 
 The map is stylized and not a real place; the homepage labels the render "3D render by AnswerPinned · stylized map".
