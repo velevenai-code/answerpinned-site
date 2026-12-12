@@ -7,7 +7,7 @@
 <meta name="description" content="AnswerPinned builds a mobile-friendly website for a local shop. Starter is $850. Standard is $1,650. A 3D accent add-on is $250 on Starter or Standard, and a full 3D hero add-on on Standard is $700. Interactive 3D Website is $2,950. Optional Site Care is $29 a month. Price is confirmed on intake. You own the domain.">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="stylesheet" href="assets/style.css">
-<meta name="theme-color" content="#FBF8F1">
+<meta name="theme-color" content="#090B0E">
 <link rel="preload" href="assets/fonts/playfair-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://answerpinned.com/websites.html">
@@ -36,6 +36,93 @@
 .ws-cards .card ul.ticks{flex:1;margin-bottom:22px}
 .ws-cards .card-cta{margin:0}
 .ws-cards .card ul.ticks li{font-size:15.5px}
+/* Example designs by tier (fictional previews) */
+.ex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,28px);align-items:stretch}
+.ex-card{display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0)),#11151B;border:1px solid rgba(255,255,255,.08);border-radius:22px;overflow:hidden}
+.ex-card.feature{border-color:rgba(45,212,191,.55);box-shadow:0 0 0 1px rgba(45,212,191,.1),0 30px 80px -40px rgba(20,184,166,.45)}
+.ex-frame{position:relative;margin:14px 14px 0;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#161B23;overflow:hidden;box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
+.ex-chrome{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;background:#0D1015;border-bottom:1px solid rgba(255,255,255,.08)}
+.ex-chrome i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22)}
+.ex-url{margin:0 128px 0 8px;flex:1;height:18px;border-radius:999px;background:rgba(255,255,255,.06);font:500 11px/18px var(--sans);color:#A9B1BC;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-badge{position:absolute;right:8px;top:4px;z-index:3;background:#2DD4BF;color:#041311;font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:999px;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+.ex-screen{height:430px;overflow:hidden;font:500 12px/1.35 var(--sans);padding:10px;display:flex;flex-direction:column;gap:8px}
+.ex-screen img{display:block;width:100%;height:100%;object-fit:cover}
+.m-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+.m-nav b{font:600 13px/1.1 var(--serif);letter-spacing:.01em}
+.m-h{display:block;font:700 11px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+/* tier 1: light one-pager */
+.s1{background:#F6F7F9;color:#0F172A}
+.s1 .m-h{color:#0F766E}
+.m-mode{display:inline-flex;border:1px solid #CBD5E1;border-radius:999px;padding:2px;font-size:11px}
+.m-mode em,.m-mode span{font-style:normal;padding:2px 7px;border-radius:999px}
+.m-mode em{background:#0F172A;color:#fff}
+.m-hero{position:relative;height:118px;border-radius:10px;overflow:hidden;flex:none}
+.m-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,11,14,.86),rgba(9,11,14,.15))}
+.m-hero-t{position:absolute;z-index:1;left:12px;bottom:12px;right:40%;display:flex;flex-direction:column;gap:8px;color:#fff}
+.m-hero-t strong{font:600 15px/1.15 var(--serif)}
+.m-call{align-self:flex-start;background:#2DD4BF;color:#041311;font-weight:700;padding:5px 10px;border-radius:999px}
+.m-sec,.m-box,.m-map,.m-form{background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px}
+.m-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.m-list li{background:#F1F5F9;border-radius:6px;padding:5px 6px;text-align:center}
+.m-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m-box span:not(.m-h){display:block;color:#334155}
+.m-map{position:relative;min-height:68px;background:linear-gradient(#fff,#fff) padding-box,#fff;background-image:linear-gradient(rgba(15,118,110,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(15,118,110,.12) 1px,transparent 1px);background-size:14px 14px}
+.m-map::after{content:"";position:absolute;left:50%;top:58%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(45,212,191,.22);border:1px dashed #0F766E}
+.m-pin{position:absolute;left:50%;top:58%;z-index:1;width:12px;height:12px;margin:-12px 0 0 -6px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0F766E}
+.m-form{display:flex;flex-direction:column;gap:5px}
+.m-form i{height:14px;border-radius:5px;background:#F1F5F9;border:1px solid #E2E8F0}
+.m-send{align-self:flex-end;background:#0F172A;color:#fff;padding:4px 12px;border-radius:999px}
+/* tier 2: five-page */
+.s2{background:#0F141B;color:#E6EBF1}
+.s2 .m-h{color:#5EEAD4}
+.m-tabs{display:flex;gap:2px;border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:3px;justify-content:space-between}
+.m-tabs span{padding:4px 6px;border-radius:999px;color:#C3CBD5;font-size:11px}
+.m-tabs .on{background:#2DD4BF;color:#041311;font-weight:700}
+.m-band{position:relative;height:96px;border-radius:10px;overflow:hidden;flex:none}
+.m-band::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,11,14,.9),rgba(9,11,14,.1))}
+.m-band div{position:absolute;z-index:1;left:12px;bottom:10px;display:flex;flex-direction:column}
+.m-band small{font-size:11px;color:#5EEAD4;letter-spacing:.1em;text-transform:uppercase}
+.m-band strong{font:600 17px/1.15 var(--serif);color:#fff}
+.m-cards{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.m-cards div{background:#161B23;border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:8px}
+.m-cards b{display:block;font-weight:700;color:#fff;margin-bottom:2px}
+.m-cards span{color:#AEB7C2;font-size:11px}
+.m-cards em{display:block;margin-top:5px;font-style:normal;color:#5EEAD4;font-size:11px}
+.m-dots{display:flex;gap:5px;justify-content:center;margin-top:auto;padding-bottom:2px}
+.m-dots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+.m-dots i:nth-child(2){background:#2DD4BF}
+/* tier 3: interactive 3D stage */
+.s3{background:radial-gradient(80% 60% at 50% 40%,rgba(45,212,191,.18),transparent 70%),#090B0E;color:#F3F5F7}
+.m-3d{font:700 11px/1 var(--sans);letter-spacing:.1em;color:#041311;background:#5EEAD4;padding:4px 7px;border-radius:999px}
+.m-stage{position:relative;flex:1;display:grid;place-items:center;perspective:700px;min-height:0}
+.m-orbit{position:absolute;width:250px;height:250px;border-radius:50%;border:1px solid rgba(45,212,191,.35);transform:rotateX(70deg)}
+.m-orbit.o2{width:190px;height:190px;border-color:rgba(255,255,255,.14)}
+.m-obj{position:relative;width:46%;aspect-ratio:4/5;border-radius:12px;overflow:hidden;transform:rotateY(-18deg) rotateX(6deg);box-shadow:-18px 30px 40px -18px rgba(0,0,0,.9),0 0 0 1px rgba(94,234,212,.35),0 0 50px -10px rgba(45,212,191,.5)}
+.ex-screen .m-pin3{position:absolute;right:14%;top:8%;width:54px;height:72px}
+.m-cap3{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px}
+.m-cap3 strong{font:600 14px/1.15 var(--serif)}
+.m-cap3 span{color:#A9B1BC;font-size:11px}
+@media (prefers-reduced-motion:no-preference) and (min-width:861px){
+.m-obj{animation:ex-sway 9s var(--ease) infinite alternate}
+.m-orbit{animation:ex-orbit 18s linear infinite}
+.m-orbit.o2{animation-duration:26s;animation-direction:reverse}
+@keyframes ex-sway{to{transform:rotateY(16deg) rotateX(2deg)}}
+@keyframes ex-orbit{to{transform:rotateX(70deg) rotateZ(360deg)}}}
+.ex-body{display:flex;flex-direction:column;flex:1;padding:22px 22px 24px}
+.ex-body h3{margin:0 0 6px}
+.ex-body h3 span{display:block;font:600 12px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#5EEAD4;margin-top:4px}
+.ex-price{font:500 30px/1.1 var(--serif);color:#F3F5F7;margin:8px 0 4px}
+.ex-price small{font:500 14px/1 var(--sans);color:#A9B1BC;margin-left:4px}
+.ex-add{font-size:14.5px;color:#B7BFC9;margin:0 0 6px}
+.ex-body ul.ticks{flex:1;margin:6px 0 16px}
+.ex-body ul.ticks li{font-size:15px;color:#D5DBE2}
+.ex-lite{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(45,212,191,.45);background:rgba(45,212,191,.1);color:#5EEAD4;font:600 13px/1.3 var(--sans);padding:7px 12px;border-radius:999px;margin:0 0 14px}
+.ex-lite::before{content:"";width:7px;height:7px;border-radius:50%;background:#2DD4BF;flex:none}
+.ex-cap{font-size:13.5px;color:#A9B1BC;margin:0 0 16px}
+.ex-body .btn{align-self:stretch;padding:0 16px}
+.ex-foot{margin:clamp(24px,3vw,36px) 0 0;max-width:60em}
+.ex-jump{margin:18px 0 0}
+@media (max-width:1060px){.ex-grid{grid-template-columns:1fr;max-width:560px;margin-inline:auto}}
 </style>
 </head>
 <body>
@@ -50,6 +137,7 @@
 <h1>A website for your shop</h1>
 <p class="sub">This is a separate service from the Google identity fix and the monthly Keep Pinned plans. We build a clean, mobile-friendly site: a simple layout, light and dark modes, and a call button that works on a phone. You own the domain. We host the files on GitHub Pages, not on a locked website builder.</p>
 <p class="sub" style="margin-top:16px">We do not promise search rankings, traffic, or sales. You provide the photos. We draft the words from what you tell us, and nothing goes live until you approve it.</p>
+<p class="ex-jump"><a class="btn ghost" href="#examples">See example designs by tier <span aria-hidden="true">↓</span></a></p>
 </div></div>
 <section class="tight"><div class="wrap">
 <div class="deposit-box"><p class="deposit"><strong>Website builds require a 50% deposit before work starts, with the balance due at launch.</strong> Starter is $425 to start and $425 at launch ($850). Standard is $825 to start and $825 at launch ($1,650). Starter with the 3D accent add-on is $550 then $550 ($1,100). Standard with the 3D accent add-on is $950 then $950 ($1,900). Standard with the 3D hero add-on is $1,175 then $1,175 ($2,350). Interactive 3D Website is $1,475 then $1,475 ($2,950). Request a build and we confirm the price on intake before any deposit. There is no Stripe checkout for websites yet. The Starter Bundle is the exception: it is paid in full up front, and the 50/50 deposit does not apply.</p></div>
@@ -119,6 +207,94 @@
 <p class="card-cta"><a class="btn solid" href="signup.html?plan=website&amp;build=care">Request Site Care</a></p>
 </article>
 </div></div></section>
+<section class="dark ex" id="examples" aria-labelledby="ex-h"><div class="wrap">
+<p class="eyebrow">Fictional previews</p>
+<h2 id="ex-h">Example Website Designs by Tier</h2>
+<p class="sub">Compare what each build level looks like before you request one. Every business shown here is made up for illustration. These are not real clients, and they show no real reviews, ratings, or results. Your site uses your own photos, your own words, and facts you approve. We do not promise search rankings, traffic, or sales.</p>
+<div class="ex-grid">
+<article class="ex-card" aria-labelledby="ex1-h">
+<div class="ex-frame" role="img" aria-label="Fictional preview of a one-page Starter site for a made-up plumbing shop: a hero banner with a tap-to-call button, a services list, hours, a service-area map, a contact form, and a light and dark mode switch">
+<span class="ex-badge">Fictional preview</span>
+<div class="ex-chrome"><i></i><i></i><i></i><span class="ex-url">harborpipe.example</span></div>
+<div class="ex-screen s1">
+<div class="m-nav"><b>Harbor Pipe &amp; Drain</b><span class="m-mode"><em>Light</em><span>Dark</span></span></div>
+<div class="m-hero"><img src="assets/photos/plumber-pipes-t560.webp" width="560" height="700" alt="" loading="lazy" decoding="async"><div class="m-hero-t"><strong>Drain and pipe repair, done tidy.</strong><span class="m-call">Tap to call</span></div></div>
+<div class="m-sec"><span class="m-h">Services</span><ul class="m-list"><li>Drains</li><li>Leaks</li><li>Heaters</li></ul></div>
+<div class="m-row"><div class="m-box"><span class="m-h">Hours</span><span>Mon–Fri 7–6</span><span>Sat 8–2</span></div><div class="m-map"><span class="m-h">Service area</span><i class="m-pin"></i></div></div>
+<div class="m-form"><span class="m-h">Contact</span><i></i><i></i><span class="m-send">Send</span></div>
+</div></div>
+<div class="ex-body">
+<div class="step">Basic tier · Starter</div>
+<h3 id="ex1-h">Harbor Pipe &amp; Drain<span>Fictional preview</span></h3>
+<p class="ex-price">$850<small> one time</small></p>
+<p class="ex-add">Optional 3D accent add-on: +$250 (total $1,100)</p>
+<ul class="ticks">
+<li>One scrolling page with a hero banner and a tap-to-call button</li>
+<li>Services list, hours, and a service-area map</li>
+<li>A contact form that emails an address you own</li>
+<li>Light and dark modes, built mobile-first</li>
+</ul>
+<p class="ex-cap">Made-up business and sample hours, shown for illustration only.</p>
+<a class="btn solid" href="signup.html?plan=website&amp;build=starter">Request a Starter build</a>
+</div>
+</article>
+<article class="ex-card" aria-labelledby="ex2-h">
+<div class="ex-frame" role="img" aria-label="Fictional preview of a five-page Standard site for a made-up electrical company: a top navigation bar with Home, Services, About, Reviews and Contact, with Services highlighted, and a page of detailed service cards">
+<span class="ex-badge">Fictional preview</span>
+<div class="ex-chrome"><i></i><i></i><i></i><span class="ex-url">northwind-electric.example/services</span></div>
+<div class="ex-screen s2">
+<div class="m-nav"><b>Northwind Electrical</b></div>
+<div class="m-tabs"><span>Home</span><span class="on">Services</span><span>About</span><span>Reviews</span><span>Contact</span></div>
+<div class="m-band"><img src="assets/photos/electrician-meter-t560.webp" width="560" height="700" alt="" loading="lazy" decoding="async"><div><small>Page 2 of 5</small><strong>Services, in detail</strong></div></div>
+<div class="m-cards">
+<div><b>Panel upgrades</b><span>Scope, steps, and what to expect on the day.</span><em>Read more →</em></div>
+<div><b>EV chargers</b><span>Home charger installs, explained plainly.</span><em>Read more →</em></div>
+<div><b>Lighting</b><span>Fixtures, dimmers, and outdoor lights.</span><em>Read more →</em></div>
+<div><b>Troubleshooting</b><span>Tripping breakers and dead outlets.</span><em>Read more →</em></div>
+</div>
+<div class="m-dots"><i></i><i></i><i></i><i></i><i></i></div>
+</div></div>
+<div class="ex-body">
+<div class="step">Mid tier · Standard</div>
+<h3 id="ex2-h">Northwind Electrical<span>Fictional preview</span></h3>
+<p class="ex-price">$1,650<small> one time</small></p>
+<p class="ex-add">Optional 3D accent add-on: +$250 (total $1,900), or the 3D hero add-on: +$700 (total $2,350)</p>
+<ul class="ticks">
+<li>Five pages: Home, Services, About, Reviews, and Contact</li>
+<li>Room for a deeper breakdown of each service</li>
+<li>Everything in Starter, with up to about 25 of your photos</li>
+<li>Two rounds of text and layout changes</li>
+</ul>
+<p class="ex-cap">Made-up business. A real Reviews page shows only reviews you supply.</p>
+<a class="btn solid" href="signup.html?plan=website&amp;build=standard">Request a Standard build</a>
+</div>
+</article>
+<article class="ex-card feature" aria-labelledby="ex3-h">
+<div class="ex-frame" role="img" aria-label="Fictional preview of an Interactive 3D Website for a made-up HVAC and craft shop: an obsidian 3D stage with a tilted photo panel, orbit rings, and a teal map pin">
+<span class="ex-badge">Fictional preview</span>
+<div class="ex-chrome"><i></i><i></i><i></i><span class="ex-url">summit-hvac.example</span></div>
+<div class="ex-screen s3">
+<div class="m-nav"><b>Summit HVAC &amp; Craft</b><span class="m-3d">3D</span></div>
+<div class="m-stage"><span class="m-orbit"></span><span class="m-orbit o2"></span><div class="m-obj"><img src="assets/photos/hvac-duct-t560.webp" width="560" height="700" alt="" loading="lazy" decoding="async"></div><img class="m-pin3" src="assets/v2/pin-accent.webp" width="360" height="480" alt="" loading="lazy" decoding="async"></div>
+<div class="m-cap3"><strong>Drag to explore</strong><span>Interactive 3D stage</span></div>
+</div></div>
+<div class="ex-body">
+<div class="step">Premium tier · 3D</div>
+<h3 id="ex3-h">Summit HVAC &amp; Craft<span>Fictional preview</span></h3>
+<p class="ex-price">$2,950<small> one time</small></p>
+<p class="ex-lite">Fast lite/still fallback on mobile &amp; reduced motion</p>
+<ul class="ticks">
+<li>A custom interactive 3D hero stage, built in-house</li>
+<li>A lite, still version of the same page for phones and reduced-motion settings</li>
+<li>Everything in Standard: five pages, your photos, a call button, and a contact form</li>
+</ul>
+<p class="ex-cap">Made-up business, shown for illustration only.</p>
+<a class="btn solid" href="signup.html?plan=website&amp;build=3d">Request an Interactive 3D Website</a>
+</div>
+</article>
+</div>
+<p class="note ex-foot">All three previews are fictional mockups, not client work. Want to click through a full working example? Open the fictional demos listed in the Interactive 3D Website plan above. Prices are confirmed on intake, and every build starts with the 50% deposit described above.</p>
+</div></section>
 <section class="alt"><div class="wrap grid g2">
 <div>
 <h2>How this fits the other offers</h2>
