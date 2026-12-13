@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // The Stripe buy.stripe.com URLs stay in assets/intake.js. To switch paid plans back on, set PAID_OPEN = true here
 // (after the trade name is issued and the Stripe Payment Links are active again). That is the only change needed.
 (function () {
-  const PAID_OPEN = false;
+  const PAID_OPEN = true;
   window.AP_PAID_OPEN = PAID_OPEN;
   if (!PAID_OPEN) return;
   document.querySelectorAll("[data-paid-cta]").forEach((a) => {
