@@ -1,0 +1,25 @@
+/* Veleven Tech payment branding (Dec 2026). AnswerPinned is a Veleven Tech brand.
+   The AnswerPinned obsidian + electric-teal theme keeps colors, type and buttons; Veleven Tech adds its
+   V-and-rising-cross mark above the price, a faint mark watermark behind the order box, and the
+   silver/gold metallic hairline from the Veleven logo. Loaded only on payment pages. */
+:root{--vt-silver:#C9CED6;--vt-gold:#D8B878;--vt-steel:#2A3A5C}
+.vt-mark{display:flex;align-items:center;gap:12px;margin:6px 0 8px}
+.vt-mark img{width:44px;height:auto;aspect-ratio:637/652;display:block;filter:drop-shadow(0 6px 14px rgba(216,184,120,.28))}
+.vt-mark .vt-word{font:600 11.5px/1.2 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--vt-silver);padding-left:12px;border-left:1px solid rgba(201,206,214,.28)}
+.vt-mark .vt-word b{font-weight:600;color:var(--vt-gold)}
+.bundle .vt-mark{margin:10px 0 6px}
+.bundle .vt-mark img{width:56px}
+/* metallic Veleven hairline replaces the plain top glint on the order boxes */
+.bundle::before,.card.paybox::before{background:linear-gradient(90deg,transparent,var(--vt-silver) 30%,var(--vt-gold) 50%,var(--vt-silver) 70%,transparent)}
+.bundle,.card.paybox{isolation:isolate}
+.bundle>*,.card.paybox>*{position:relative;z-index:1}
+/* subtle background mark */
+.bundle::after,.card.paybox::after{content:"";position:absolute;z-index:0;pointer-events:none;right:0;bottom:0;width:min(56%,400px);aspect-ratio:637/652;
+ background:url(brand/veleven-mark-480.webp) center/contain no-repeat;opacity:.07;filter:grayscale(.2)}
+.card.paybox::after{width:72%;opacity:.06;border-bottom-right-radius:inherit}
+@media (max-width:860px){.bundle::after{width:72%}}
+@media (prefers-reduced-motion:no-preference){
+ .vt-mark img{animation:vt-rise 1.1s var(--ease) both}
+ @keyframes vt-rise{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
+}
+@media (forced-colors:active){.bundle::after,.card.paybox::after{display:none}}
