@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free Instant Scan | AnswerPinned</title><meta name="description" content="Request a free AI-search visibility snapshot for your local business.">
-<link rel="stylesheet" href="assets/style.css"><link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/scan-next.css"><link rel="icon" href="assets/favicon.svg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AnswerPinned","url":"https://answerpinned.com","email":"hello@answerpinned.com"}</script>
 <meta name="theme-color" content="#FBF8F1">
 <link rel="preload" href="assets/fonts/playfair-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,11 +37,22 @@
 <p style="margin-top:22px"><button class="btn solid" type="submit">Send my free scan</button></p>
 <p class="note">View your results by email or inside your AnswerPinned client hub. We won't sell or share your info. Leaving the box unchecked means no calls or texts.</p>
 <div id="form-msg" class="form-msg" role="status"></div>
-</form></div>
+</form>
+<section class="scan-next" id="scan-next" aria-labelledby="scan-next-h" hidden>
+<p class="eyebrow">Next step</p>
+<h2 id="scan-next-h">Already know what you need?</h2>
+<p>You don't have to wait for your results to get started. Pick a done-for-you service and we'll carry your business name, email, website and city into the short signup form, along with your scan reference <strong id="scan-next-ref"></strong>.</p>
+<div class="sn-grid">
+<div class="sn-card"><p class="sn-name">Google Listing Fix</p><p class="sn-price">$260 <small>one time</small></p><p class="sn-desc">We fix your Google profile and make your name, phone and address match everywhere Google checks, within 48 hours of payment.</p><a class="btn solid" data-scan-plan="fix" href="signup.html?plan=fix">Buy Now<span class="sr-only">: Google Listing Fix, $260 one time</span></a></div>
+<div class="sn-card sn-feature"><p class="sn-name">Starter Bundle <span class="sn-flag">First 25 businesses</span></p><p class="sn-price">$499 <small>one time</small></p><p class="sn-desc">The Google identity fix plus a one-page Starter website, one flat price.</p><a class="btn solid" data-scan-plan="bundle" href="signup.html?plan=bundle">Buy Now<span class="sr-only">: Starter Bundle, $499 one time</span></a></div>
+</div>
+<p class="sn-more"><a href="catalog.html">See all services &amp; prices <span aria-hidden="true">→</span></a></p>
+<p class="note">Next: a short form and our service agreement, then Stripe's secure checkout. Any applicable taxes are shown at checkout. We never guarantee rankings.</p>
+</section></div>
 <p style="margin-top:22px">Prefer to talk? <a data-booking href="#">Book a free 10-minute call</a>.</p></div></section>
 </main>
 <footer><div class="wrap">
 <div class="f-top"><div><p class="f-brand">AnswerPinned</p><p>Google &amp; local visibility for small businesses. We find what's wrong, fix your Google identity, and keep it up.</p></div>
-<nav class="f-links" aria-label="Footer"><a href="getting-started.html">Get started</a><a href="services.html">What we manage</a><a href="how-it-works.html">How it works</a><a href="websites.html">Websites</a><a href="index.html#work">See our work</a><a href="pricing.html">Pricing</a><a href="getting-started.html#policies">Policies</a><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms of Service</a><a href="agreement.html">Client Service Agreement</a><a href="support.html">Support</a><a href="accessibility.html">Accessibility</a><a href="contact.html">Contact</a><a href="portal/">Portal prototype</a></nav></div>
+<nav class="f-links" aria-label="Footer"><a href="getting-started.html">Get started</a><a href="services.html">What we manage</a><a href="how-it-works.html">How it works</a><a href="websites.html">Websites</a><a href="index.html#work">See our work</a><a href="pricing.html">Pricing</a><a href="catalog.html">All services &amp; prices</a><a href="getting-started.html#policies">Policies</a><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms of Service</a><a href="agreement.html">Client Service Agreement</a><a href="support.html">Support</a><a href="accessibility.html">Accessibility</a><a href="contact.html">Contact</a><a href="portal/">Portal prototype</a></nav></div>
 <p class="legal">© <span id="year"></span> AnswerPinned · <a href="mailto:hello@answerpinned.com">hello@answerpinned.com</a><br>We never guarantee rankings and we never post fake reviews. Prices are in US dollars. Any applicable taxes are shown at checkout.<br>AnswerPinned is not affiliated with or endorsed by Google LLC. Google and Google Business Profile are trademarks of Google LLC.</p>
-</div></footer><script src="assets/site.js"></script></body></html>
+</div></footer><script src="assets/site.js"></script><script src="assets/scan-next.js" defer></script></body></html>

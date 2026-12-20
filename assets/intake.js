@@ -50,6 +50,31 @@
     var build = BUILD_ALIASES[(params.get("build") || "").toLowerCase()];
     if (build && $("website_build")) $("website_build").value = build;
   })();
+  /* ---------- details carried from the free scan (scan.html Buy Now) ---------- */
+  var SCAN_REF = "";
+  (function () {
+    var params = new URLSearchParams(location.search);
+    function fill(name, value, max) {
+      var el = form.elements[name];
+      value = String(value || "").trim().slice(0, max || 200);
+      if (el && value && !el.value) el.value = value;
+    }
+    fill("business_name", params.get("business_name"), 160);
+    var email = String(params.get("email") || "").trim();
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fill("email", email, 254);
+    var site = String(params.get("website") || "").trim();
+    if (/^https?:\/\/[^\s]+$/i.test(site)) fill("website", site, 300);
+    fill("contact_phone", params.get("phone"), 40);
+    fill("category", params.get("trade"), 80);
+    var city = String(params.get("city") || "").trim();
+    if (city) {
+      var parts = city.split(",");
+      fill("city", parts[0], 80);
+      if (parts.length > 1) fill("state", parts.slice(1).join(",").trim(), 30);
+    }
+    var ref = String(params.get("scan_ref") || params.get("audit_id") || "").trim().toUpperCase();
+    if (/^AP-[A-Z0-9]{6,20}$/.test(ref)) SCAN_REF = ref;
+  })();
   form.querySelectorAll("input[name=plan]").forEach(function (radio) { radio.addEventListener("change", paintPlan); });
 
   /* ---------- hours ---------- */
@@ -324,6 +349,7 @@
     };
     if (plan === "website" && $("website_build")) record.website_build = $("website_build").value;
     if (plan === "bundle") record.website_build = "Starter one-page, included in the Starter Bundle ($499)";
+    if (SCAN_REF) record.scan_ref = SCAN_REF;
     return record;
   }
   // Records the exact monthly-renewal consent the person ticked (only when the chosen plan renews). Sent to the Apps Script as renew_consent.

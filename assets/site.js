@@ -60,6 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const consent = form.querySelector("input[name=consent_checkbox]"), phone = form.querySelector("input[name=phone]");
     if (consent.checked && !phone.value) { msg.textContent = "Please add a mobile number, or uncheck the call/text box."; msg.style.color = "#b02a2a"; return; }
     const data = new FormData(form);
+    const scanFields = {}; data.forEach((v, k) => { if (typeof v === "string") scanFields[k] = v; });
     // Record exactly what the person agreed to, and when (proof of consent).
     data.set("sms_call_consent", consent.checked ? "YES - checked by user" : "NO");
     data.set("consent_text", form.querySelector("#consent-text, .consent-text").innerText.trim());
@@ -77,6 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const out = await r.json().catch(() => ({}));
         const id = out.ref || ref;
         form.reset(); msg.textContent = "Thanks! Your free scan request is in (reference " + id + "). We'll email your results within 2 business days."; msg.style.color = "#0a6f65";
+        if (form.id === "scan-form") form.dispatchEvent(new CustomEvent("ap:scan-saved", { bubbles: true, detail: { ref: id, fields: scanFields } }));
       } catch { msg.textContent = "Something went wrong. Please email hello@answerpinned.com instead."; msg.style.color = "#b02a2a"; }
       if (btn) btn.disabled = false; return;
     }
